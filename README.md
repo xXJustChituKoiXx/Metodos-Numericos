@@ -77,8 +77,8 @@ python -m uvicorn app:app --reload
 ## Regrecion lineal
 | Método | Responsable | Estado | Notas |
 |---|:---:|:---:|---|
-| Euler | Isis | ❗ |  |
-| Euler | Fernando | ❗ |  |
+| Aproximacion Lineal | Isis | ❗ |  |
+| Aproximacion Polinomica | Fernando | ❗ |  |
 ## Programas para testear
 
 - Postman
