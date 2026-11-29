@@ -57,22 +57,22 @@ python -m uvicorn app:app --reload
 |---|:---:|:---:|---|
 | Trapecio (simple y compuesto) | ISIS | ✅ | Terminado |
 | Simpson 1/3 (simple y compuesto) | FERNANDO | ❗ |  |
-| Simpson 3/8 (simple y compuesto) | RICARDO | ❗ |  |
+| Simpson 3/8 (simple y compuesto) | RICARDO | ⚠️ | Falta interfaz grafica |
 | Extrapolación de Richardson y Romberg | FERNANDO | ❗ |  |
-| Cuadratura adaptativa | RICARDO | ❗ |  |
+| Cuadratura adaptativa | RICARDO | ⚠️ | Falta interfaz grafica |
 | Cuadratura gaussiana (simple y compuesto) | ISIS | ✅ | Terminado |
 | Integración múltiple (Trapecio compuesto...) | FERNANDO | ❗ |  |
 
 ## Ecuaciones Diferenciasles
 | Método | Responsable | Estado | Notas |
 |---|:---:|:---:|---|
-| Euler | Ricardo | ❗ |  |
+| Euler | Ricardo | ⚠️ | Falta interfaz grafica |
 | Taylor de Orden n| Isis | ❗ |  |
 | Runge Kutta 2 | Fernando | ❗ |  |
-| Runge Kutta 4 | Ricardo | ❗ |  |
+| Runge Kutta 4 | Ricardo | ⚠️ | Falta interfaz grafica |
 | Runge Kutta Fehlberg | Isis | ❗ |  |
 | Adamds - Bashforth | Fernando | ❗ |  |
-| Adams - Moulton | Ricardo | ❗ |  |
+| Adams - Moulton | Ricardo | ⚠️ | Falta interfaz grafica |
 
 ## Programas para testear
 
