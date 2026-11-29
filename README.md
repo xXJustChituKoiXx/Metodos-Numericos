@@ -66,13 +66,14 @@ python -m uvicorn app:app --reload
 ## Ecuaciones Diferenciasles
 | Método | Responsable | Estado | Notas |
 |---|:---:|:---:|---|
-| Euler | Ricardo | ⚠️ | Falta interfaz grafica |
+| Euler | Ricardo | ✅ | Terminado |
 | Taylor de Orden n| Isis | ❗ |  |
 | Runge Kutta 2 | Fernando | ❗ |  |
-| Runge Kutta 4 | Ricardo | ⚠️ | Falta interfaz grafica |
+| Runge Kutta 3 | Isis | ❗ |  |
+| Runge Kutta 4 | Ricardo | ✅ | Terminado |
 | Runge Kutta Fehlberg | Isis | ❗ |  |
 | Adamds - Bashforth | Fernando | ❗ |  |
-| Adams - Moulton | Ricardo | ⚠️ | Falta interfaz grafica |
+| Adams - Moulton | Ricardo | ✅ | Terminado |
 
 ## Regrecion lineal
 | Método | Responsable | Estado | Notas |

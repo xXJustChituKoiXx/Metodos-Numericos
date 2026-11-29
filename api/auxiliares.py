@@ -198,11 +198,15 @@ def simpson_1_3_panel(f, a: float, b: float) -> float:
     return (h / 3.0) * (f(a) + 4.0 * f(m) + f(b))
 
 def construir_edo(expresion: str):
+    expr_limpia = expresion.strip().replace("^", "**")
+    if "'" in expr_limpia or '"' in expr_limpia:
+        raise ValueError("No se permiten comillas en la expresión de la EDO, debe ser una ecuacion de primer orden.")
+
     transformations = standard_transformations + (
         implicit_multiplication_application,
     )
     funcion = parse_expr(
-        expresion,
+        expr_limpia,
         transformations=transformations
     )
 
@@ -210,7 +214,6 @@ def construir_edo(expresion: str):
         return float(funcion.subs({"x": x, "y": y}))
 
     return f
-
 
 def preparar_malla_edo(
     x0: float,

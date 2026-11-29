@@ -20,6 +20,9 @@ import { splines_init } from "./interpolacion/splines_cubicos.js"
 import { derivacion_3puntos_init } from "./derivacion/derivacion_3_puntos.js";
 import { simpson_3_8_init } from "./integracion/simpson_3_8.js";
 import { cuadratura_adaptativa_init } from "./integracion/cuadratura_adaptativa.js";
+import { euler_init } from "./edo/euler.js";
+import { runge_kutta_4_init } from "./edo/runge_kutta_4.js";
+import { adams_moulton_init } from "./edo/adams_moulton.js";
 
 const aside = document.querySelector("aside");
 const article = document.querySelector("article");
@@ -206,14 +209,27 @@ parc4Button.addEventListener("click", () => {
     article.innerHTML = "";
 
     const menuMethods = [
-        {"text" : "Aun no hay nada jaja xd"}
+        {"text": "Euler"},
+        {"text": "Runge-Kutta 4"},
+        {"text": "Adams-Moulton"}
     ];
 
-    const menuButtons = createMenuButton("div","menu-metodos","menu-metodos","methods-parc1-btn",menuMethods);
+    const menuButtons = createMenuButton("div", "menu-metodos", "menu-metodos", "methods-parc1-btn", menuMethods);
     const buttons = menuButtons.querySelectorAll(".methods-parc1-btn");
 
     buttons[0].addEventListener("click", () => {
         article.innerHTML = "";
+        euler_init();
+    });
+
+    buttons[1].addEventListener("click", () => {
+        article.innerHTML = "";
+        runge_kutta_4_init();
+    });
+
+    buttons[2].addEventListener("click", () => {
+        article.innerHTML = "";
+        adams_moulton_init();
     });
 
     aside.appendChild(menuButtons);

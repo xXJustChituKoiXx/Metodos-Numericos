@@ -6,7 +6,8 @@ import {
     createDiv,
     createSpan,
     createGenericTable,
-    createChartCanvas
+    createChartCanvas,
+    createSubscript
 } from "../factories.js";
 import {
     mostrarError,
@@ -399,7 +400,13 @@ function simpson_3_8_result(data, exprFunc = "") {
     ));
     div.appendChild(cardRes);
 
-    const headers = ["#", "Intervalo", "x0", "x3", "Integral", "Error"];
+    const hX0 = createSpan("", "", "x");
+    hX0.appendChild(createSubscript("0"));
+
+    const hX3 = createSpan("", "", "x");
+    hX3.appendChild(createSubscript("3"));
+
+    const headers = ["#", "Intervalo", hX0, hX3, "Integral", "Error"];
     const tabla = createGenericTable(
         "tabla-s38",
         "tabla-iteraciones",
