@@ -57,9 +57,9 @@ python -m uvicorn app:app --reload
 |---|:---:|:---:|---|
 | Trapecio (simple y compuesto) | ISIS | ✅ | Terminado |
 | Simpson 1/3 (simple y compuesto) | FERNANDO | ❗ |  |
-| Simpson 3/8 (simple y compuesto) | RICARDO | ⚠️ | Falta interfaz grafica |
+| Simpson 3/8 (simple y compuesto) | RICARDO | ✅ | Terminado |
 | Extrapolación de Richardson y Romberg | FERNANDO | ❗ |  |
-| Cuadratura adaptativa | RICARDO | ⚠️ | Falta interfaz grafica |
+| Cuadratura adaptativa | RICARDO | ✅ | Terminado |
 | Cuadratura gaussiana (simple y compuesto) | ISIS | ✅ | Terminado |
 | Integración múltiple (Trapecio compuesto...) | FERNANDO | ❗ |  |
 
@@ -74,6 +74,11 @@ python -m uvicorn app:app --reload
 | Adamds - Bashforth | Fernando | ❗ |  |
 | Adams - Moulton | Ricardo | ⚠️ | Falta interfaz grafica |
 
+## Regrecion lineal
+| Método | Responsable | Estado | Notas |
+|---|:---:|:---:|---|
+| Euler | Isis | ❗ |  |
+| Euler | Fernando | ❗ |  |
 ## Programas para testear
 
 - Postman
