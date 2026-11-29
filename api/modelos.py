@@ -126,3 +126,18 @@ class Derivacion3PuntosModel(BaseModel):
     puntos: Optional[Union[str, List[List[float]]]] = None
     x: Optional[float] = None
     h: Optional[float] = None
+
+class Simpson38Model(BaseModel):
+    function: Optional[str] = None
+    puntos: Optional[Union[str, List[List[float]]]] = None
+    a: Optional[float] = None
+    b: Optional[float] = None
+    n: int = 3
+
+
+class CuadraturaAdaptativaModel(BaseModel):
+    function: str
+    a: float
+    b: float
+    error_max: float = 1e-6
+    max_profundidad: int = 20

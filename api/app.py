@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from integracion.cuadratura_adaptativa import ctr_cuadratura_adaptativa
+from integracion.simpson_3_8 import ctr_simpson_3_8
 from derivacion.derivacion_2puntos import ctr_derivacion_2puntos
 from integracion.gaussiana import ctr_gaussiana
 from integracion.trapecio import ctr_trapecio
@@ -27,7 +29,9 @@ from modelos import (
     SecanteModel,
     SteffencenModel,
     TrapecioModel,
-    SplinesModel
+    SplinesModel,
+    CuadraturaAdaptativaModel,
+    Simpson38Model,
 )
 from raices.bisexion import biseccion
 from raices.deflacion import ctr_deflacion
@@ -127,3 +131,12 @@ def splines_cubicos(data:SplinesModel):
 @app.post("/derivacion_3puntos")
 def calcular_derivacion_3puntos(data: Derivacion3PuntosModel):
     return ctr_derivacion_3puntos(data)
+
+@app.post("/simpson_3_8")
+def calcular_simpson_3_8(data: Simpson38Model):
+    return ctr_simpson_3_8(data)
+
+
+@app.post("/cuadratura_adaptativa")
+def calcular_cuadratura_adaptativa(data: CuadraturaAdaptativaModel):
+    return ctr_cuadratura_adaptativa(data)

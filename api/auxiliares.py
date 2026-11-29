@@ -157,3 +157,42 @@ def parse_puntos(puntos) -> list:
             raise ValueError(f"Punto invalido: '{chunk}' (debe ser 'x,y')")
         pares.append([float(vals[0].strip()), float(vals[1].strip())])
     return pares
+
+def validar_intervalo_y_paso(a: float, b: float, n: int | None = None, multiplo: int = 1) -> tuple[float, float, int | None, float | None]:
+    a_val = float(a)
+    b_val = float(b)
+    if a_val == b_val:
+        raise ValueError("Los límites 'a' y 'b' no pueden ser iguales.")
+    if n is None:
+        return a_val, b_val, None, None
+    n_val = int(n)
+    if n_val <= 0:
+        raise ValueError("El número de subintervalos 'n' debe ser mayor que 0.")
+    if multiplo > 1 and n_val % multiplo != 0:
+        raise ValueError(f"El número de subintervalos 'n' debe ser múltiplo de {multiplo} (recibido: {n_val}).")
+    h = (b_val - a_val) / n_val
+    return a_val, b_val, n_val, h
+
+
+def generar_nodos_equiespaciados(a: float, b: float, n: int) -> tuple[list[float], float]:
+    _, _, n_val, h = validar_intervalo_y_paso(a, b, n=n, multiplo=1)
+    xs = [a + i * h for i in range(n_val + 1)]
+    xs[-1] = float(b)
+    return xs, h
+
+
+def simpson_3_8_panel(f, x0: float, x3: float) -> tuple[float, float]:
+    """Evalúa Simpson 3/8 simple en [x0, x3]. Retorna (integral, h)."""
+    h = (x3 - x0) / 3.0
+    x1 = x0 + h
+    x2 = x0 + 2.0 * h
+    y0, y1, y2, y3 = f(x0), f(x1), f(x2), f(x3)
+    integral = (3.0 * h / 8.0) * (y0 + 3.0 * y1 + 3.0 * y2 + y3)
+    return integral, h
+
+
+def simpson_1_3_panel(f, a: float, b: float) -> float:
+    """Evalúa Simpson 1/3 simple en [a, b] (útil para estimar error en cuadratura adaptativa)."""
+    h = (b - a) / 2.0
+    m = a + h
+    return (h / 3.0) * (f(a) + 4.0 * f(m) + f(b))

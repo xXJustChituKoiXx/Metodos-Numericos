@@ -108,11 +108,6 @@ def _resolver_modo_funcion(data) -> dict:
         "central_3pts": cent_x1,
         "retro_3pts": retro_x2,
         "tabla": tabla,
-        "notas": [
-            "f'(x0) ≈ [-3f(x0) + 4f(x1) - f(x2)] / (2h)   | Error: (h²/3)·f'''(ξ)",
-            "f'(x1) ≈ [-f(x0) + f(x2)] / (2h)            | Error: -(h²/6)·f'''(ξ)",
-            "f'(x2) ≈ [f(x0) - 4f(x1) + 3f(x2)] / (2h)   | Error: (h²/3)·f'''(ξ₂)",
-        ],
         "mensaje": "Fórmulas de 3 puntos equidistantes evaluadas en x0, x1 y x2.",
     }
 
