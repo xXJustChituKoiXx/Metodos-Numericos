@@ -196,3 +196,68 @@ def simpson_1_3_panel(f, a: float, b: float) -> float:
     h = (b - a) / 2.0
     m = a + h
     return (h / 3.0) * (f(a) + 4.0 * f(m) + f(b))
+
+def construir_edo(expresion: str):
+    transformations = standard_transformations + (
+        implicit_multiplication_application,
+    )
+    funcion = parse_expr(
+        expresion,
+        transformations=transformations
+    )
+
+    def f(x: float, y: float) -> float:
+        return float(funcion.subs({"x": x, "y": y}))
+
+    return f
+
+
+def preparar_malla_edo(
+    x0: float,
+    xf: float,
+    h: float | None = None,
+    n: int | None = None,
+    tol: float = 1e-9,
+) -> tuple[list[float], float, int]:
+    x0_val = float(x0)
+    xf_val = float(xf)
+    if abs(xf_val - x0_val) <= tol:
+        raise ValueError("El valor inicial x0 y el final xf deben ser distintos.")
+
+    if h is not None:
+        h_val = float(h)
+        if abs(h_val) <= tol:
+            raise ValueError("El paso 'h' debe ser distinto de 0.")
+        if (xf_val - x0_val) * h_val < 0:
+            raise ValueError("El signo de 'h' no coincide con la dirección de x0 a xf.")
+
+        cociente = (xf_val - x0_val) / h_val
+        n_pasos = int(round(cociente))
+        if n_pasos < 1:
+            raise ValueError("Se requiere al menos 1 paso.")
+        if abs(cociente - n_pasos) > 1e-6:
+            raise ValueError(
+                f"El paso h={h_val:g} no divide exactamente el intervalo [{x0_val:g}, {xf_val:g}]."
+            )
+
+        xs = [x0_val + i * h_val for i in range(n_pasos)]
+        xs.append(xf_val)
+        return xs, h_val, n_pasos
+
+    if n is not None:
+        n_pasos = int(n)
+        if n_pasos < 1:
+            raise ValueError("El número de pasos 'n' debe ser al menos 1.")
+        h_val = (xf_val - x0_val) / n_pasos
+        xs = [x0_val + i * h_val for i in range(n_pasos + 1)]
+        xs[-1] = xf_val
+        return xs, h_val, n_pasos
+
+    raise ValueError("Debes proporcionar 'h' o 'n'.")
+
+def paso_rk4(f, x: float, y: float, h: float) -> float:
+    k1 = f(x, y)
+    k2 = f(x + 0.5 * h, y + 0.5 * h * k1)
+    k3 = f(x + 0.5 * h, y + 0.5 * h * k2)
+    k4 = f(x + h, y + h * k3)
+    return y + (h / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)

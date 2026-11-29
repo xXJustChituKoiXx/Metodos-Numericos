@@ -141,3 +141,27 @@ class CuadraturaAdaptativaModel(BaseModel):
     b: float
     error_max: float = 1e-6
     max_profundidad: int = 20
+
+class EulerModel(BaseModel):
+    function: str
+    x0: float
+    y0: float
+    xf: float
+    h: Optional[float] = None
+    n: Optional[int] = None
+
+class RK4Model(BaseModel):
+    function: str
+    x0: float
+    y0: float
+    xf: float
+    h: Optional[float] = None
+    n: Optional[int] = None
+
+class AdamsMoultonModel(BaseModel):
+    function: str
+    x0: float
+    y0: float
+    xf: float
+    h: Optional[float] = None
+    n: Optional[int] = None
