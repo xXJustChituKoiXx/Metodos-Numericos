@@ -18,6 +18,8 @@ import { gaussiana_init } from "./integracion/gaussiana.js";
 import { diferencias_divididas_init } from "./interpolacion/dif_divididas.js";
 import { splines_init } from "./interpolacion/splines_cubicos.js"
 import { derivacion_3puntos_init } from "./derivacion/derivacion_3_puntos.js";
+import { simpson_3_8_init } from "./integracion/simpson_3_8.js";
+import { cuadratura_adaptativa_init } from "./integracion/cuadratura_adaptativa.js";
 
 const aside = document.querySelector("aside");
 const article = document.querySelector("article");
@@ -156,11 +158,13 @@ parc3Button.addEventListener("click", () => {
     aside.innerHTML = "";
     article.innerHTML = "";
 
-const menuMethods = [
+    const menuMethods = [
         {"text" : "Derivacion 2 puntos"},
         {"text" : "Derivacion 3 puntos"},
         {"text" : "Regla del Trapecio"},
-        {"text" : "Cuadratura Gaussiana"}
+        {"text" : "Cuadratura Gaussiana"},
+        {"text" : "Simpson 3/8"},
+        {"text" : "Cuadratura Adaptativa"}
     ];
 
     const menuButtons = createMenuButton("div","menu-metodos","menu-metodos","methods-parc1-btn",menuMethods);
@@ -186,6 +190,14 @@ const menuMethods = [
         gaussiana_init();
     });
 
+    buttons[4].addEventListener("click", () => {
+        article.innerHTML = "";
+        simpson_3_8_init();
+    });
+    buttons[5].addEventListener("click", () => {
+        article.innerHTML = "";
+        cuadratura_adaptativa_init();   
+    });
     aside.appendChild(menuButtons);
 });
 

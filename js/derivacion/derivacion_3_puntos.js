@@ -324,15 +324,6 @@ function derivacion_3puntos_result(data, exprFunc = "") {
     );
     div.appendChild(tabla);
 
-    if (data.notas && data.notas.length) {
-        const notasDiv = createDiv("notas-d3p", "resultado-texto");
-        data.notas.forEach((linea) => {
-            notasDiv.appendChild(createSpan("", "", linea));
-            notasDiv.appendChild(document.createElement("br"));
-        });
-        div.appendChild(notasDiv);
-    }
-
     section.appendChild(div);
     article.appendChild(section);
 

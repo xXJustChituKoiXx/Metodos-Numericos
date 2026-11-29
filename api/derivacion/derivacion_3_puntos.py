@@ -53,7 +53,7 @@ def _resolver_modo_puntos(data) -> dict:
     tabla = [
         [1, "Progresiva (x0)", x0, y0, d_x0, "(h²/3)·f'''(ξ)"],
         [2, "Central (x1)", x1, y1, d_x1, "-(h²/6)·f'''(ξ)"],
-        [3, "Retro (x2)", x2, y2, d_x2, "(h²/3)·f'''(ξ₂)"],
+        [3, "Regresiva (x2)", x2, y2, d_x2, "(h²/3)·f'''(ξ₂)"],
     ]
 
     return {
@@ -65,11 +65,6 @@ def _resolver_modo_puntos(data) -> dict:
         "x_evaluar": x_eval,
         "resultado": y_eval,
         "tabla": tabla,
-        "notas": [
-            "f'(x0) ≈ [-3f(x0) + 4f(x1) - f(x2)] / (2h)   | Error: (h²/3)·f'''(ξ)",
-            "f'(x1) ≈ [-f(x0) + f(x2)] / (2h)            | Error: -(h²/6)·f'''(ξ)",
-            "f'(x2) ≈ [f(x0) - 4f(x1) + 3f(x2)] / (2h)   | Error: (h²/3)·f'''(ξ₂)",
-        ],
         "mensaje": "Derivada calculada con P2'(x) sobre 3 nodos equidistantes (x0, x1, x2).",
     }
 
@@ -95,7 +90,7 @@ def _resolver_modo_funcion(data) -> dict:
     tabla = [
         [1, "Progresiva (x0)", x0, y0, prog_x0, "(h²/3)·f'''(ξ)"],
         [2, "Central (x1)", x1, y1, cent_x1, "-(h²/6)·f'''(ξ)"],
-        [3, "Retro (x2)", x2, y2, retro_x2, "(h²/3)·f'''(ξ₂)"],
+        [3, "Regresiva (x2)", x2, y2, retro_x2, "(h²/3)·f'''(ξ₂)"],
     ]
 
     return {
