@@ -40,7 +40,7 @@ python -m uvicorn app:app --reload
 | Neville | ISIS | ✅ | Terminado |
 | Diferencias divididas | RICARDO | ✅ | Terminado |
 | Igualmente espaciados | ISIS | ✅ | Terminado |
-| Hermite | FERNANDO | ❗ | |
+| Hermite | FERNANDO | ✅ | |
 | Splines cúbicos | RICARDO | ✅ | Terminado |
 
 ## Derivación
@@ -48,7 +48,7 @@ python -m uvicorn app:app --reload
 | Método | Responsable | Estado | Notas |     
 |---|:---:|:---:|---|
 | Fórmula de 2 puntos (hacer serie de Taylor también) | ISIS | ✅ | Terminado |
-| Fórmula 2 puntos igual espaciada | FERNANDO | ❗ |  |
+| Fórmula 2 puntos igual espaciada | FERNANDO | ⚠️ |  |
 | Fórmula 3 puntos igual espaciada | RICARDO | ✅ | Terminado |
 
 ## Integración
