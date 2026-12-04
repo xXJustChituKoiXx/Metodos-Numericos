@@ -14,6 +14,7 @@ from interpolacion.Igualmente_esp import ctr_igualmente_espaciados
 from interpolacion.lagrange import lagrange_method
 from interpolacion.neville import ctr_neville
 from interpolacion.splines_cubicos import ctr_splines
+from interpolacion.hermite import ctr_hermite
 from modelos import (
     BisexionModel,
     DeflacionModel,
@@ -33,6 +34,7 @@ from modelos import (
     SteffencenModel,
     TrapecioModel,
     SplinesModel,
+    HermiteModel,
     CuadraturaAdaptativaModel,
     Simpson38Model,
     EulerModel,
@@ -133,6 +135,10 @@ def calcular_gaussiana(data: GaussianaModel):
 @app.post("/splines")
 def splines_cubicos(data:SplinesModel):
     return ctr_splines(data)
+
+@app.post("/hermite")
+def calcular_hermite(data: HermiteModel):
+    return ctr_hermite(data)
 
 @app.post("/derivacion_3puntos")
 def calcular_derivacion_3puntos(data: Derivacion3PuntosModel):

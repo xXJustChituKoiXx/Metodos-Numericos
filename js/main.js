@@ -17,6 +17,7 @@ import { trapecio_init } from "./integracion/trapecio.js";
 import { gaussiana_init } from "./integracion/gaussiana.js";
 import { diferencias_divididas_init } from "./interpolacion/dif_divididas.js";
 import { splines_init } from "./interpolacion/splines_cubicos.js"
+import { hermite_init } from "./interpolacion/hermite.js";
 import { derivacion_3puntos_init } from "./derivacion/derivacion_3_puntos.js";
 import { simpson_3_8_init } from "./integracion/simpson_3_8.js";
 import { cuadratura_adaptativa_init } from "./integracion/cuadratura_adaptativa.js";
@@ -125,6 +126,7 @@ parc2Button.addEventListener("click", () => {
         {"text" : "Puntos igualmente espaciados"},
         {"text" : "Diferiencias divididas"},
         {"text" : "Splines Cubicos"},
+        {"text" : "Hermite"},
     ];
 
     //crea los elementos de este parcial
@@ -153,6 +155,10 @@ parc2Button.addEventListener("click", () => {
     buttons[4].addEventListener("click", () => {
         article.innerHTML = "";
         splines_init();
+    });
+    buttons[5].addEventListener("click", () => {
+        article.innerHTML = "";
+        hermite_init();
     });
     aside.appendChild(menuButtons);
 });
