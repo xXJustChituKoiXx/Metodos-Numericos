@@ -137,6 +137,25 @@ class Derivacion3PuntosModel(BaseModel):
     x: Optional[float] = None
     h: Optional[float] = None
 
+class RichardsonRombergModel(BaseModel):
+    metodo: str
+    function: str
+    x: Optional[float] = None
+    h: Optional[float] = None
+    a: Optional[float] = None
+    b: Optional[float] = None
+    error_max: float = 1e-5
+    max_niveles: int = 10
+
+class IntegracionMultipleModel(BaseModel):
+    function: str
+    a: float
+    b: float
+    c: str
+    d: str
+    n: int = 4
+    m: int = 4
+
 class Simpson13Model(BaseModel):
     function: Optional[str] = None
     puntos: Optional[Union[str, List[List[float]]]] = None

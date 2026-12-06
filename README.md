@@ -48,7 +48,7 @@ python -m uvicorn app:app --reload
 | Método | Responsable | Estado | Notas |     
 |---|:---:|:---:|---|
 | Fórmula de 2 puntos (hacer serie de Taylor también) | ISIS | ✅ | Terminado |
-| Fórmula 2 puntos igual espaciada | FERNANDO | ✅ |  |
+| Fórmula 2 puntos igual espaciada | FERNANDO | ✅ | Terminado |
 | Fórmula 3 puntos igual espaciada | RICARDO | ✅ | Terminado |
 
 ## Integración
@@ -56,12 +56,12 @@ python -m uvicorn app:app --reload
 | Método | Responsable | Estado | Notas |
 |---|:---:|:---:|---|
 | Trapecio (simple y compuesto) | ISIS | ✅ | Terminado |
-| Simpson 1/3 (simple y compuesto) | FERNANDO | ✅ |  |
+| Simpson 1/3 (simple y compuesto) | FERNANDO | ✅ | Terminado |
 | Simpson 3/8 (simple y compuesto) | RICARDO | ✅ | Terminado |
 | Extrapolación de Richardson y Romberg | FERNANDO | ✅ |  |
 | Cuadratura adaptativa | RICARDO | ✅ | Terminado |
 | Cuadratura gaussiana (simple y compuesto) | ISIS | ✅ | Terminado |
-| Integración múltiple (Trapecio compuesto...) | FERNANDO | ❗ |  |
+| Integración múltiple (Trapecio compuesto...) | FERNANDO | ✅ |  |
 
 ## Ecuaciones Diferenciasles
 | Método | Responsable | Estado | Notas |

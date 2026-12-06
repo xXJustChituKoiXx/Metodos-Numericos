@@ -7,6 +7,8 @@ from edo.euler import ctr_euler
 from integracion.cuadratura_adaptativa import ctr_cuadratura_adaptativa
 from integracion.simpson_3_8 import ctr_simpson_3_8
 from integracion.simpson_1_3 import ctr_simpson_1_3
+from integracion.richardson_romberg import ctr_richardson_romberg
+from integracion.integracion_multiple import ctr_integracion_multiple
 from derivacion.derivacion_2puntos import ctr_derivacion_2puntos
 from derivacion.derivacion_2puntos_igualespaciada import ctr_derivacion_2puntos_igualespaciada
 from integracion.gaussiana import ctr_gaussiana
@@ -41,6 +43,8 @@ from modelos import (
     CuadraturaAdaptativaModel,
     Simpson38Model,
     Simpson13Model,
+    RichardsonRombergModel,
+    IntegracionMultipleModel,
     EulerModel,
     RK4Model,
     AdamsMoultonModel,
@@ -151,6 +155,14 @@ def calcular_hermite(data: HermiteModel):
 @app.post("/derivacion_3puntos")
 def calcular_derivacion_3puntos(data: Derivacion3PuntosModel):
     return ctr_derivacion_3puntos(data)
+
+@app.post("/richardson_romberg")
+def calcular_richardson_romberg(data: RichardsonRombergModel):
+    return ctr_richardson_romberg(data)
+
+@app.post("/integracion_multiple")
+def calcular_integracion_multiple(data: IntegracionMultipleModel):
+    return ctr_integracion_multiple(data)
 
 @app.post("/simpson_1_3")
 def calcular_simpson_1_3(data: Simpson13Model):
