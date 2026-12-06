@@ -7,7 +7,6 @@ def _runge_kutta_2(data) -> dict:
     if not data.function or not data.function.strip():
         raise ValueError("Debes proporcionar la EDO dy/dx = f(x, y) en 'function'.")
 
-    # Tambien se acepta t como variable independiente (se lee como x)
     f = construir_edo(re.sub(r"(?<![A-Za-z_])t(?![A-Za-z_])", "x", data.function))
     xs, h, n_pasos = preparar_malla_edo(data.x0, data.xf, h=data.h, n=data.n)
 
@@ -19,7 +18,6 @@ def _runge_kutta_2(data) -> dict:
         x_act = xs[i]
         h_paso = xs[i + 1] - x_act
 
-        # Punto medio
         k1 = f(x_act, y_actual)
         k2 = f(x_act + 0.5 * h_paso, y_actual + 0.5 * h_paso * k1)
 

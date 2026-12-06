@@ -36,7 +36,6 @@ def _armar_resultado(modo: str, xs: list, ys: list, h: float, integrales: list) 
     n_sub = len(xs) - 1
     es_simple = n_sub == 2
 
-    # Un renglon por panel de 2 subintervalos: [#, intervalo, x0, x2, integral, error]
     tabla = []
     for k, integral in enumerate(integrales):
         x0, x2 = xs[2 * k], xs[2 * k + 2]

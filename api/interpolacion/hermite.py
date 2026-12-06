@@ -8,7 +8,6 @@ from auxiliares import (
 
 
 def _parse_puntos(puntos):
-    # Cada punto es [x, y, dy]; como texto: "x,y,dy; x,y,dy"
     if not isinstance(puntos, list):
         txt = str(puntos).replace("\n", ";")
         puntos = [chunk.split(",") for chunk in txt.split(";") if chunk.strip()]
@@ -30,7 +29,6 @@ def diferencias_hermite(z, q0, derivadas):
             denom = z[i + nivel] - z[i]
 
             if abs(denom) < 1e-15:
-                # Nodo repetido: f[x_i, x_i] = f'(x_i)
                 tabla[i].append(derivadas[i])
             else:
                 tabla[i].append((tabla[i + 1][nivel - 1] - tabla[i][nivel - 1]) / denom)
@@ -51,7 +49,6 @@ def _coeficientes_newton_hermite(z, diagonal):
 
 
 def _raices_reales(coeficientes, a, b, subdivisiones=1000, tol=1e-10, max_iter=100):
-    # Cambios de signo en [a, b] refinados con biseccion (no detecta raices dobles)
     if len(coeficientes) <= 1:
         return []
 
@@ -106,7 +103,6 @@ def interpolacion_hermite(puntos, x_evaluar=None) -> dict:
         if abs(xs[i + 1] - xs[i]) < 1e-15:
             raise ValueError("Nodos repetidos en x")
 
-    # Nodos duplicados: [x0, x0, x1, x1, ...]
     z, q0, derivadas = [], [], []
     for x, y, dy in ternas:
         z += [x, x]
@@ -117,7 +113,6 @@ def interpolacion_hermite(puntos, x_evaluar=None) -> dict:
     diagonal = tabla_raw[0]
     coeficientes = _coeficientes_newton_hermite(z, diagonal)
 
-    # Fila por nodo duplicado: [i, z_i, f(z_i), f[z_i, z_{i+1}], ...]
     m = len(z)
     tabla_formateada = []
     for i in range(m):

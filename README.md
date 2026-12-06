@@ -68,11 +68,11 @@ python -m uvicorn app:app --reload
 |---|:---:|:---:|---|
 | Euler | Ricardo | ✅ | Terminado |
 | Taylor de Orden n| Isis | ❗ |  |
-| Runge Kutta 2 | Fernando | ✅ |  |
+| Runge Kutta 2 | Fernando | ✅ | Terminado |
 | Runge Kutta 3 | Isis | ❗ |  |
 | Runge Kutta 4 | Ricardo | ✅ | Terminado |
 | Runge Kutta Fehlberg | Isis | ❗ |  |
-| Adamds - Bashforth | Fernando | ❗ |  |
+| Adamds - Bashforth | Fernando | ✅ | Terminado |
 | Adams - Moulton | Ricardo | ✅ | Terminado |
 
 ## Regrecion lineal
@@ -80,6 +80,9 @@ python -m uvicorn app:app --reload
 |---|:---:|:---:|---|
 | Aproximacion Lineal | Isis | ❗ |  |
 | Aproximacion Polinomica | Fernando | ❗ |  |
+| Aproximacion Exponencial |  | ❗ |  |
+| Aproximacion Polinomica de funciones por minimos cuadrados |  | ❗ |  |
+| Aproximacion Combinación Lineal |  | ❗ |  |
 ## Programas para testear
 
 - Postman

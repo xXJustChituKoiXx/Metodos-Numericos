@@ -4,7 +4,6 @@ MAX_NIVELES = 15
 
 
 def _agregar_extrapolaciones(tabla: list, base: float, potencia: int) -> list:
-    # R[i][j] = R[i][j-1] + (R[i][j-1] - R[i-1][j-1]) / (potencia^j - 1)
     i = len(tabla)
     fila = [base]
 
@@ -21,7 +20,6 @@ def _iterar(calcular_base, potencia: int, error_max: float, max_niveles: int) ->
     for i in range(max_niveles):
         _agregar_extrapolaciones(tabla, calcular_base(i), potencia)
 
-        # abs(-): diferencia entre los dos ultimos valores de la diagonal
         error = abs(tabla[i][i] - tabla[i - 1][i - 1]) if i > 0 else None
         errores.append(error)
 
@@ -62,7 +60,6 @@ def _richardson(f, data, error_max: float, max_niveles: int) -> dict:
     pasos = [float(data.h) / 2 ** i for i in range(max_niveles)]
     fx = f(x)
 
-    # Columna base O(h): diferencia progresiva
     def base(i):
         return (f(x + pasos[i]) - fx) / pasos[i]
 
@@ -82,7 +79,6 @@ def _romberg(f, data, error_max: float, max_niveles: int) -> dict:
     extremos = f(a) + f(b)
     interiores = 0.0
 
-    # Columna base: trapecio compuesto, solo se evaluan los puntos nuevos
     def base(i):
         nonlocal interiores
         n = pasos[i]

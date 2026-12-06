@@ -16,7 +16,6 @@ def _integracion_multiple(data) -> dict:
         raise ValueError(f"n y m deben estar entre 1 y {MAX_SUBINTERVALOS}.")
 
     f = construir_edo(data.function)
-    # Limites interiores: numeros o expresiones en x
     c = construir_funcion(data.c.replace("^", "**"))
     d = construir_funcion(data.d.replace("^", "**"))
 
@@ -35,7 +34,6 @@ def _integracion_multiple(data) -> dict:
         ys = [ci + j * k for j in range(m + 1)]
         fs = [f(x, y) for y in ys]
 
-        # Trapecio compuesto en y, con x fija
         interna = (k / 2) * sum(w * v for w, v in zip(pesos_y, fs))
         aporte = pesos_x[i] * interna
         suma += aporte
@@ -44,7 +42,6 @@ def _integracion_multiple(data) -> dict:
         valores.append(fs)
         tabla.append([i, x, ci, di, k, interna, pesos_x[i], aporte])
 
-    # Trapecio compuesto en x sobre las integrales internas
     resultado = (h / 2) * suma
     tipo = "simple" if n == 1 and m == 1 else "compuesto"
 

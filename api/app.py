@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from edo.adams_moulton import ctr_adams_moulton
+from edo.adams_bashforth import ctr_adams_bashforth
 from edo.runge_kutta_4 import ctr_runge_kutta_4
 from edo.runge_kutta_2 import ctr_runge_kutta_2
 from edo.euler import ctr_euler
@@ -50,6 +51,7 @@ from modelos import (
     RK4Model,
     RK2Model,
     AdamsMoultonModel,
+    AdamsBashforthModel,
 )
 from raices.bisexion import biseccion
 from raices.deflacion import ctr_deflacion
@@ -190,6 +192,10 @@ def calcular_runge_kutta_2(data: RK2Model):
 @app.post("/runge_kutta_4")
 def calcular_runge_kutta_4(data: RK4Model):
     return ctr_runge_kutta_4(data)
+
+@app.post("/adams_bashforth")
+def calcular_adams_bashforth(data: AdamsBashforthModel):
+    return ctr_adams_bashforth(data)
 
 @app.post("/adams_moulton")
 def calcular_adams_moulton(data: AdamsMoultonModel):

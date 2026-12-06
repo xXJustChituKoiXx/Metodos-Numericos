@@ -29,6 +29,7 @@ import { euler_init } from "./edo/euler.js";
 import { runge_kutta_4_init } from "./edo/runge_kutta_4.js";
 import { runge_kutta_2_init } from "./edo/runge_kutta_2.js";
 import { adams_moulton_init } from "./edo/adams_moulton.js";
+import { adams_bashforth_init } from "./edo/adams_bashforth.js";
 
 const aside = document.querySelector("aside");
 const article = document.querySelector("article");
@@ -243,7 +244,8 @@ parc4Button.addEventListener("click", () => {
         {"text": "Euler"},
         {"text": "Runge-Kutta 4"},
         {"text": "Adams-Moulton"},
-        {"text": "Runge-Kutta 2"}
+        {"text": "Runge-Kutta 2"},
+        {"text": "Adams-Bashforth"}
     ];
 
     const menuButtons = createMenuButton("div", "menu-metodos", "menu-metodos", "methods-parc1-btn", menuMethods);
@@ -267,6 +269,11 @@ parc4Button.addEventListener("click", () => {
     buttons[3].addEventListener("click", () => {
         article.innerHTML = "";
         runge_kutta_2_init();
+    });
+
+    buttons[4].addEventListener("click", () => {
+        article.innerHTML = "";
+        adams_bashforth_init();
     });
 
     aside.appendChild(menuButtons);
