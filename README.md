@@ -68,7 +68,7 @@ python -m uvicorn app:app --reload
 |---|:---:|:---:|---|
 | Euler | Ricardo | ✅ | Terminado |
 | Taylor de Orden n| Isis | ❗ |  |
-| Runge Kutta 2 | Fernando | ❗ |  |
+| Runge Kutta 2 | Fernando | ✅ |  |
 | Runge Kutta 3 | Isis | ❗ |  |
 | Runge Kutta 4 | Ricardo | ✅ | Terminado |
 | Runge Kutta Fehlberg | Isis | ❗ |  |
