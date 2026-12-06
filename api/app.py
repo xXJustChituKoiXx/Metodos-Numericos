@@ -6,6 +6,7 @@ from edo.runge_kutta_4 import ctr_runge_kutta_4
 from edo.euler import ctr_euler
 from integracion.cuadratura_adaptativa import ctr_cuadratura_adaptativa
 from integracion.simpson_3_8 import ctr_simpson_3_8
+from integracion.simpson_1_3 import ctr_simpson_1_3
 from derivacion.derivacion_2puntos import ctr_derivacion_2puntos
 from derivacion.derivacion_2puntos_igualespaciada import ctr_derivacion_2puntos_igualespaciada
 from integracion.gaussiana import ctr_gaussiana
@@ -39,6 +40,7 @@ from modelos import (
     HermiteModel,
     CuadraturaAdaptativaModel,
     Simpson38Model,
+    Simpson13Model,
     EulerModel,
     RK4Model,
     AdamsMoultonModel,
@@ -149,6 +151,10 @@ def calcular_hermite(data: HermiteModel):
 @app.post("/derivacion_3puntos")
 def calcular_derivacion_3puntos(data: Derivacion3PuntosModel):
     return ctr_derivacion_3puntos(data)
+
+@app.post("/simpson_1_3")
+def calcular_simpson_1_3(data: Simpson13Model):
+    return ctr_simpson_1_3(data)
 
 @app.post("/simpson_3_8")
 def calcular_simpson_3_8(data: Simpson38Model):

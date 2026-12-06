@@ -20,7 +20,6 @@ def _validar_equiespaciados(puntos: list, tol: float = 1e-7) -> float:
 
 
 def _formulas_en_nodo(puntos: list, i: int, h: float) -> tuple:
-    # En los extremos no existen todas las formulas, se regresa None
     y = puntos[i][1]
     ym = puntos[i - 1][1] if i > 0 else None
     yp = puntos[i + 1][1] if i < len(puntos) - 1 else None
@@ -52,7 +51,6 @@ def _calcular(puntos: list, h: float, x_eval: float, modo: str) -> dict:
     if cent is not None:
         tabla.append([len(tabla) + 1, "Central", puntos[i - 1][1], puntos[i + 1][1], cent, "O(h²)"])
 
-    # Se prefiere la central; en los extremos queda la unica disponible
     if cent is not None:
         resultado, formula = cent, "central"
     elif prog is not None:
@@ -60,7 +58,6 @@ def _calcular(puntos: list, h: float, x_eval: float, modo: str) -> dict:
     else:
         resultado, formula = regr, "regresiva"
 
-    # Derivada en todos los nodos: [i, x, y, progresiva, regresiva, central]
     derivadas = [
         [k, xk, yk, *_formulas_en_nodo(puntos, k, h)]
         for k, (xk, yk) in enumerate(puntos)
@@ -104,7 +101,6 @@ def _resolver_modo_funcion(data) -> dict:
     x = float(data.x)
     h = float(data.h)
 
-    # Nodos x-h, x, x+h (con h negativo se invierte el orden, h se conserva)
     puntos = [[xk, f(xk)] for xk in (x - h, x, x + h)]
 
     return _calcular(puntos, h, x, "funcion")

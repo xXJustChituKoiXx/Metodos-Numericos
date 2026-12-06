@@ -137,6 +137,13 @@ class Derivacion3PuntosModel(BaseModel):
     x: Optional[float] = None
     h: Optional[float] = None
 
+class Simpson13Model(BaseModel):
+    function: Optional[str] = None
+    puntos: Optional[Union[str, List[List[float]]]] = None
+    a: Optional[float] = None
+    b: Optional[float] = None
+    n: int = 2
+
 class Simpson38Model(BaseModel):
     function: Optional[str] = None
     puntos: Optional[Union[str, List[List[float]]]] = None

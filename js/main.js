@@ -21,6 +21,7 @@ import { splines_init } from "./interpolacion/splines_cubicos.js"
 import { hermite_init } from "./interpolacion/hermite.js";
 import { derivacion_3puntos_init } from "./derivacion/derivacion_3_puntos.js";
 import { simpson_3_8_init } from "./integracion/simpson_3_8.js";
+import { simpson_1_3_init } from "./integracion/simpson_1_3.js";
 import { cuadratura_adaptativa_init } from "./integracion/cuadratura_adaptativa.js";
 import { euler_init } from "./edo/euler.js";
 import { runge_kutta_4_init } from "./edo/runge_kutta_4.js";
@@ -175,7 +176,8 @@ parc3Button.addEventListener("click", () => {
         {"text" : "Cuadratura Gaussiana"},
         {"text" : "Simpson 3/8"},
         {"text" : "Cuadratura Adaptativa"},
-        {"text" : "Derivacion 2 puntos igual espaciada"}
+        {"text" : "Derivacion 2 puntos igual espaciada"},
+        {"text" : "Simpson 1/3"}
     ];
 
     const menuButtons = createMenuButton("div","menu-metodos","menu-metodos","methods-parc1-btn",menuMethods);
@@ -212,6 +214,10 @@ parc3Button.addEventListener("click", () => {
     buttons[6].addEventListener("click", () => {
         article.innerHTML = "";
         derivacion_2puntos_igualespaciada_init();
+    });
+    buttons[7].addEventListener("click", () => {
+        article.innerHTML = "";
+        simpson_1_3_init();
     });
     aside.appendChild(menuButtons);
 });
