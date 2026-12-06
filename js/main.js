@@ -13,6 +13,7 @@ import {lagrange_init} from "./interpolacion/lagrange-init.js";
 import { neville_init } from "./interpolacion/neville.js";
 import { igualmente_espaciados_init } from "./interpolacion/igualmente_espaciados.js";
 import { derivacion_2puntos_init } from "./derivacion/derivacion_2puntos.js";
+import { derivacion_2puntos_igualespaciada_init } from "./derivacion/derivacion_2puntos_igualespaciada.js";
 import { trapecio_init } from "./integracion/trapecio.js";
 import { gaussiana_init } from "./integracion/gaussiana.js";
 import { diferencias_divididas_init } from "./interpolacion/dif_divididas.js";
@@ -173,7 +174,8 @@ parc3Button.addEventListener("click", () => {
         {"text" : "Regla del Trapecio"},
         {"text" : "Cuadratura Gaussiana"},
         {"text" : "Simpson 3/8"},
-        {"text" : "Cuadratura Adaptativa"}
+        {"text" : "Cuadratura Adaptativa"},
+        {"text" : "Derivacion 2 puntos igual espaciada"}
     ];
 
     const menuButtons = createMenuButton("div","menu-metodos","menu-metodos","methods-parc1-btn",menuMethods);
@@ -206,6 +208,10 @@ parc3Button.addEventListener("click", () => {
     buttons[5].addEventListener("click", () => {
         article.innerHTML = "";
         cuadratura_adaptativa_init();   
+    });
+    buttons[6].addEventListener("click", () => {
+        article.innerHTML = "";
+        derivacion_2puntos_igualespaciada_init();
     });
     aside.appendChild(menuButtons);
 });

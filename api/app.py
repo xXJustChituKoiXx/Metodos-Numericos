@@ -7,6 +7,7 @@ from edo.euler import ctr_euler
 from integracion.cuadratura_adaptativa import ctr_cuadratura_adaptativa
 from integracion.simpson_3_8 import ctr_simpson_3_8
 from derivacion.derivacion_2puntos import ctr_derivacion_2puntos
+from derivacion.derivacion_2puntos_igualespaciada import ctr_derivacion_2puntos_igualespaciada
 from integracion.gaussiana import ctr_gaussiana
 from integracion.trapecio import ctr_trapecio
 from interpolacion.diferiencias_divididas import init_dif_divididas
@@ -19,6 +20,7 @@ from modelos import (
     BisexionModel,
     DeflacionModel,
     Derivacion2PuntosModel,
+    Derivacion2PuntosIgualEspaciadaModel,
     DiferenciasDivididasModel,
     FakePositionModel,
     FloatNumberModel,
@@ -123,6 +125,10 @@ def calcular_igualmente_espaciados(data: IgualmenteEspaciadosModel):
 @app.post("/derivacion_2puntos")
 def calcular_derivacion_2puntos(data: Derivacion2PuntosModel):
     return ctr_derivacion_2puntos(data)
+
+@app.post("/derivacion_2puntos_igualespaciada")
+def calcular_derivacion_2puntos_igualespaciada(data: Derivacion2PuntosIgualEspaciadaModel):
+    return ctr_derivacion_2puntos_igualespaciada(data)
 
 @app.post("/trapecio")
 def calcular_trapecio(data: TrapecioModel):
