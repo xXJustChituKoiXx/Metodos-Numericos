@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from edo.adams_moulton import ctr_adams_moulton
 from edo.runge_kutta_4 import ctr_runge_kutta_4
+from edo.runge_kutta_2 import ctr_runge_kutta_2
 from edo.euler import ctr_euler
 from integracion.cuadratura_adaptativa import ctr_cuadratura_adaptativa
 from integracion.simpson_3_8 import ctr_simpson_3_8
@@ -47,6 +48,7 @@ from modelos import (
     IntegracionMultipleModel,
     EulerModel,
     RK4Model,
+    RK2Model,
     AdamsMoultonModel,
 )
 from raices.bisexion import biseccion
@@ -180,6 +182,10 @@ def calcular_cuadratura_adaptativa(data: CuadraturaAdaptativaModel):
 @app.post("/euler")
 def calcular_euler(data: EulerModel):
     return ctr_euler(data)
+
+@app.post("/runge_kutta_2")
+def calcular_runge_kutta_2(data: RK2Model):
+    return ctr_runge_kutta_2(data)
 
 @app.post("/runge_kutta_4")
 def calcular_runge_kutta_4(data: RK4Model):

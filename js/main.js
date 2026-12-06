@@ -27,6 +27,7 @@ import { integracion_multiple_init } from "./integracion/integracion_multiple.js
 import { cuadratura_adaptativa_init } from "./integracion/cuadratura_adaptativa.js";
 import { euler_init } from "./edo/euler.js";
 import { runge_kutta_4_init } from "./edo/runge_kutta_4.js";
+import { runge_kutta_2_init } from "./edo/runge_kutta_2.js";
 import { adams_moulton_init } from "./edo/adams_moulton.js";
 
 const aside = document.querySelector("aside");
@@ -241,7 +242,8 @@ parc4Button.addEventListener("click", () => {
     const menuMethods = [
         {"text": "Euler"},
         {"text": "Runge-Kutta 4"},
-        {"text": "Adams-Moulton"}
+        {"text": "Adams-Moulton"},
+        {"text": "Runge-Kutta 2"}
     ];
 
     const menuButtons = createMenuButton("div", "menu-metodos", "menu-metodos", "methods-parc1-btn", menuMethods);
@@ -260,6 +262,11 @@ parc4Button.addEventListener("click", () => {
     buttons[2].addEventListener("click", () => {
         article.innerHTML = "";
         adams_moulton_init();
+    });
+
+    buttons[3].addEventListener("click", () => {
+        article.innerHTML = "";
+        runge_kutta_2_init();
     });
 
     aside.appendChild(menuButtons);

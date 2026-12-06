@@ -186,6 +186,14 @@ class EulerModel(BaseModel):
     h: Optional[float] = None
     n: Optional[int] = None
 
+class RK2Model(BaseModel):
+    function: str
+    x0: float
+    y0: float
+    xf: float
+    h: Optional[float] = None
+    n: Optional[int] = None
+
 class RK4Model(BaseModel):
     function: str
     x0: float
