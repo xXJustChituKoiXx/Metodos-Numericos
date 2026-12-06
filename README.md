@@ -58,10 +58,10 @@ python -m uvicorn app:app --reload
 | Trapecio (simple y compuesto) | ISIS | ✅ | Terminado |
 | Simpson 1/3 (simple y compuesto) | FERNANDO | ✅ | Terminado |
 | Simpson 3/8 (simple y compuesto) | RICARDO | ✅ | Terminado |
-| Extrapolación de Richardson y Romberg | FERNANDO | ✅ |  |
+| Extrapolación de Richardson y Romberg | FERNANDO | ✅ | Terminado |
 | Cuadratura adaptativa | RICARDO | ✅ | Terminado |
 | Cuadratura gaussiana (simple y compuesto) | ISIS | ✅ | Terminado |
-| Integración múltiple (Trapecio compuesto...) | FERNANDO | ✅ |  |
+| Integración múltiple (Trapecio compuesto...) | FERNANDO | ✅ | Terminado |
 
 ## Ecuaciones Diferenciasles
 | Método | Responsable | Estado | Notas |
