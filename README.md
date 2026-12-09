@@ -80,7 +80,7 @@ python -m uvicorn app:app --reload
 |---|:---:|:---:|---|
 | Aproximacion Lineal | Isis | ❗ |  |
 | Aproximacion Polinomica | Fernando | ❗ |  |
-| Aproximacion Exponencial |  | ❗ |  |
+| Aproximacion Exponencial | Isis | ❗ |  |
 | Aproximacion Polinomica de funciones por minimos cuadrados |  | ❗ |  |
 | Aproximacion Combinación Lineal |  | ❗ |  |
 ## Programas para testear
