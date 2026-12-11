@@ -50,6 +50,7 @@ python -m uvicorn app:app --reload
 | Fórmula de 2 puntos (hacer serie de Taylor también) | ISIS | ✅ | Terminado |
 | Fórmula 2 puntos igual espaciada | FERNANDO | ✅ | Terminado |
 | Fórmula 3 puntos igual espaciada | RICARDO | ✅ | Terminado |
+| Fórmula 5 puntos igual espaciada | RICARDO | ✅ | Terminado |
 
 ## Integración
 
@@ -81,8 +82,8 @@ python -m uvicorn app:app --reload
 | Aproximacion Lineal | Isis | ❗ |  |
 | Aproximacion Polinomica | Fernando | ❗ |  |
 | Aproximacion Exponencial | Isis | ❗ |  |
-| Aproximacion Polinomica de funciones por minimos cuadrados |  | ❗ |  |
-| Aproximacion Combinación Lineal |  | ❗ |  |
+| Aproximacion Polinomica de funciones por minimos cuadrados | Ricardo | ✅ | Terminado |
+| Aproximacion Combinación Lineal | Fernando | ❗ |  |
 ## Programas para testear
 
 - Postman

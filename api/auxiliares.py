@@ -264,3 +264,19 @@ def paso_rk4(f, x: float, y: float, h: float) -> float:
     k3 = f(x + 0.5 * h, y + 0.5 * h * k2)
     k4 = f(x + h, y + h * k3)
     return y + (h / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+
+def generar_puntos_curva(coeficientes: list[float], xs: list[float], num_muestras: int = 80) -> list[list[float]]:
+    """Genera pares [x, P(x)] en el rango de xs para graficar la curva en el frontend."""
+    if not xs:
+        return []
+    x_min = min(xs)
+    x_max = max(xs)
+    if abs(x_max - x_min) < 1e-12:
+        x_min -= 1.0
+        x_max += 1.0
+
+    paso = (x_max - x_min) / (num_muestras - 1)
+    return [
+        [float(x_min + i * paso), float(evaluar_coeficientes(coeficientes, x_min + i * paso))]
+        for i in range(num_muestras)
+    ]

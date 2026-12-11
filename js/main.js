@@ -20,6 +20,7 @@ import { diferencias_divididas_init } from "./interpolacion/dif_divididas.js";
 import { splines_init } from "./interpolacion/splines_cubicos.js"
 import { hermite_init } from "./interpolacion/hermite.js";
 import { derivacion_3puntos_init } from "./derivacion/derivacion_3_puntos.js";
+import { derivacion_5puntos_init } from "./derivacion/derivacion_5_puntos.js";
 import { simpson_3_8_init } from "./integracion/simpson_3_8.js";
 import { simpson_1_3_init } from "./integracion/simpson_1_3.js";
 import { richardson_romberg_init } from "./integracion/richardson_romberg.js";
@@ -30,7 +31,7 @@ import { runge_kutta_4_init } from "./edo/runge_kutta_4.js";
 import { runge_kutta_2_init } from "./edo/runge_kutta_2.js";
 import { adams_moulton_init } from "./edo/adams_moulton.js";
 import { adams_bashforth_init } from "./edo/adams_bashforth.js";
-
+import { min_cuadrados_init } from "./min_cuadrados/min_cuadrados_polinomico.js";
 const aside = document.querySelector("aside");
 const article = document.querySelector("article");
 
@@ -49,7 +50,7 @@ const parc1Button = document.getElementById('parc1');
 const parc2Button = document.getElementById('parc2');
 const parc3Button = document.getElementById('parc3');
 const parc4Button = document.getElementById('parc4');
-
+const parc5Button = document.getElementById('parc5');
 parc1Button.addEventListener("click", () => {
     //vacear el aside y el article para cambiar de parcial o metodo
     aside.innerHTML = "";
@@ -115,7 +116,6 @@ parc1Button.addEventListener("click", () => {
         article.innerHTML = "";
         muller_init();
     });
-    
 
     aside.appendChild(menuButtons);
 });
@@ -183,7 +183,8 @@ parc3Button.addEventListener("click", () => {
         {"text" : "Derivacion 2 puntos igual espaciada"},
         {"text" : "Simpson 1/3"},
         {"text" : "Richardson y Romberg"},
-        {"text" : "Integracion Multiple"}
+        {"text" : "Integracion Multiple"},
+        {"text" : "Derivacion 5 puntos"}
     ];
 
     const menuButtons = createMenuButton("div","menu-metodos","menu-metodos","methods-parc1-btn",menuMethods);
@@ -233,6 +234,10 @@ parc3Button.addEventListener("click", () => {
         article.innerHTML = "";
         integracion_multiple_init();
     });
+    buttons[10].addEventListener("click", () => {
+        article.innerHTML = "";
+        derivacion_5puntos_init();
+    });
     aside.appendChild(menuButtons);
 });
 
@@ -274,6 +279,26 @@ parc4Button.addEventListener("click", () => {
     buttons[4].addEventListener("click", () => {
         article.innerHTML = "";
         adams_bashforth_init();
+    });
+
+    aside.appendChild(menuButtons);
+});
+
+
+parc5Button.addEventListener("click", () => {
+    aside.innerHTML = "";
+    article.innerHTML = "";
+
+    const menuMethods = [
+        {"text": "Aproximacion Polinomica de funciones por minimos cuadrados"},
+    ];
+
+    const menuButtons = createMenuButton("div", "menu-metodos", "menu-metodos", "methods-parc1-btn", menuMethods);
+    const buttons = menuButtons.querySelectorAll(".methods-parc1-btn");
+
+    buttons[0].addEventListener("click", () => {
+        article.innerHTML = "";
+        min_cuadrados_init();
     });
 
     aside.appendChild(menuButtons);

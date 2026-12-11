@@ -1,6 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from min_cuadrados.aprox_polinomica import ctr_aprox_polinomica_min_cuadrados
+from modelos import MinCuadradosPolinomicoModel
+from derivacion.derivacion5_puntos import ctr_derivacion_5_puntos
+from modelos import Derivacion5PuntosModel
 from edo.adams_moulton import ctr_adams_moulton
 from edo.adams_bashforth import ctr_adams_bashforth
 from edo.runge_kutta_4 import ctr_runge_kutta_4
@@ -200,3 +204,11 @@ def calcular_adams_bashforth(data: AdamsBashforthModel):
 @app.post("/adams_moulton")
 def calcular_adams_moulton(data: AdamsMoultonModel):
     return ctr_adams_moulton(data)
+
+@app.post("/derivacion_5_puntos")
+def calcular_derivacion_5_puntos(data: Derivacion5PuntosModel):
+    return ctr_derivacion_5_puntos(data)
+
+@app.post("/min_cuadrados_polinomico")
+def calcular_min_cuadrados_polinomico(data: MinCuadradosPolinomicoModel):
+    return ctr_aprox_polinomica_min_cuadrados(data)

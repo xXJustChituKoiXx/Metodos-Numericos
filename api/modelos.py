@@ -217,3 +217,16 @@ class AdamsMoultonModel(BaseModel):
     xf: float
     h: Optional[float] = None
     n: Optional[int] = None
+
+
+class Derivacion5PuntosModel(BaseModel):
+    function: Optional[str] = None
+    puntos: Optional[Union[str, List[List[float]]]] = None
+    x: Optional[float] = None
+    h: Optional[float] = None
+
+
+class MinCuadradosPolinomicoModel(BaseModel):
+    puntos: Union[str, List[List[float]]]
+    grado: int = 2
+    x_evaluar: Optional[float] = None
