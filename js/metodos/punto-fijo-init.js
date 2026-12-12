@@ -8,7 +8,7 @@ import {
     createGenericTable
 } from "../factories.js";
 import { mostrarError, formatearNumero } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 
 export function punto_fijo_init() {
@@ -151,7 +151,7 @@ export function punto_fijo_init() {
         const respuesta = await conectApi(body, "punto_fijo");
 
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
 
@@ -188,8 +188,8 @@ export function punto_fijo_result(data) {
 
     const raizSpan = createSpan(
         "raiz-punto-fijo",
-        "resultado-texto",
-        "Raiz aproximada: " + data.raiz
+        data.convergio === false ? "error-message" : "resultado-texto",
+        (data.convergio === false ? "Ultima aproximacion (no convergio): " : "Raiz aproximada: ") + data.raiz
     );
     resultDiv.appendChild(raizSpan);
 

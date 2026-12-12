@@ -58,11 +58,32 @@ def _aprox_polinomica_min_cuadrados(data) -> dict:
     x_arr = np.array(xs, dtype=float)
     y_arr = np.array(ys, dtype=float)
 
-    vander = np.vander(x_arr, N=grado + 1, increasing=False)
-    coef_arr, _, _, _ = np.linalg.lstsq(vander, y_arr, rcond=None)
-    coeficientes = [float(c) for c in coef_arr]
+    distintos = len(set(xs))
+    if distintos <= grado:
+        raise ValueError(
+            f"Para grado {grado} se necesitan al menos {grado + 1} valores distintos de x "
+            f"(hay {distintos}). Reduce el grado o agrega puntos con otras x."
+        )
 
-    y_pred = [evaluar_coeficientes(coeficientes, x) for x in xs]
+    # Se ajusta sobre u = (x - centro) / escala para que la matriz no se
+    # vuelva casi singular con x grandes (por ejemplo anos: 2020, 2021...).
+    centro = float(np.mean(x_arr))
+    escala = float(np.max(np.abs(x_arr - centro))) or 1.0
+    u_arr = (x_arr - centro) / escala
+
+    vander = np.vander(u_arr, N=grado + 1, increasing=False)
+    coef_u, _, rango, _ = np.linalg.lstsq(vander, y_arr, rcond=None)
+    if rango < grado + 1:
+        raise ValueError("Los puntos no alcanzan para determinar un polinomio de ese grado.")
+
+    def evaluar(x):
+        return float(np.polyval(coef_u, (x - centro) / escala))
+
+    # Coeficientes en x para mostrar el polinomio: P(x) = Q((x - centro) / escala)
+    coeficientes = [float(c) for c in np.poly1d(coef_u)(np.poly1d([1.0 / escala, -centro / escala])).coeffs]
+    coeficientes = [0.0] * (grado + 1 - len(coeficientes)) + coeficientes
+
+    y_pred = [evaluar(x) for x in xs]
     y_pred_arr = np.array(y_pred, dtype=float)
 
     errores = y_arr - y_pred_arr
@@ -84,10 +105,10 @@ def _aprox_polinomica_min_cuadrados(data) -> dict:
     ]
 
     expresion = _formatear_polinomio_texto(coeficientes)
-    curva = generar_puntos_curva(coeficientes, xs)
+    curva = generar_puntos_curva(evaluar, xs)
 
     x_eval = float(data.x_evaluar) if data.x_evaluar is not None else None
-    y_eval = evaluar_coeficientes(coeficientes, x_eval) if x_eval is not None else None
+    y_eval = evaluar(x_eval) if x_eval is not None else None
 
     return {
         "grado": grado,

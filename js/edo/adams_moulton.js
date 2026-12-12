@@ -14,7 +14,7 @@ import {
     formatearNumero,
     renderizarGrafica
 } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 function graficarTrayectoriaAm(data, exprFunc) {
     const puntos = Array.isArray(data.puntos)
@@ -184,7 +184,7 @@ export function adams_moulton_init() {
 
         const respuesta = await conectApi(JSON.stringify(payload), "adams_moulton");
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
 

@@ -170,6 +170,11 @@ def spline_cubico_natural(puntos, x_evaluar=None) -> dict:
             "tramo": idx_tramo,
             "intervalo": [xs[idx_tramo], xs[idx_tramo + 1]],
         }
+        if x_val < xs[0] or x_val > xs[-1]:
+            evaluacion["advertencia"] = (
+                f"x = {x_val:g} esta fuera de los datos [{xs[0]:g}, {xs[-1]:g}]: "
+                "el valor se extrapola con el tramo de la orilla y no es confiable."
+            )
 
     return {
         "n_tramos": n,
@@ -178,6 +183,7 @@ def spline_cubico_natural(puntos, x_evaluar=None) -> dict:
         "coeficientes_tramos": coeficientes_tramos,
         "tabla": tabla,
         "evaluacion": evaluacion,
+        "advertencia": evaluacion.get("advertencia") if evaluacion else None,
         "mensaje": "Spline cubico natural calculado correctamente.",
     }
 

@@ -11,7 +11,7 @@ import {
     renderizarGraficaMultiplesPolinomios
 } from "../factories.js";
 import { mostrarError, formatearNumero} from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
  
 export function lagrange_init() {
     const article = document.querySelector("article");
@@ -42,9 +42,9 @@ export function lagrange_init() {
             const btnEliminar = fila.querySelector(".btn-eliminar-fila");
             if (btnEliminar) {
                 if (filas.length > 2 && index >= 2) {
-                    btnEliminar.style.display = "inline-block";
+                    btnEliminar.style.visibility = "visible";
                 } else {
-                    btnEliminar.style.display = "none";
+                    btnEliminar.style.visibility = "hidden";
                 }
             }
         });
@@ -171,7 +171,7 @@ export function lagrange_init() {
         const respuesta = await conectApi(body, "lagrange");
  
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
  
@@ -201,7 +201,7 @@ export function lagrange_result(data) {
         const aviso = createSpan(
             "aviso-lagrange",
             "error-message",
-            "No se pudo construir el polinomio."
+            data.mensaje || "No se pudo construir el polinomio."
         );
         resultDiv.appendChild(aviso);
         sectionResult.appendChild(resultDiv);

@@ -3,6 +3,7 @@ from auxiliares import (
     evaluar_coeficientes,
     limpiar_ceros,
     multiplicar_por_factor,
+    parse_puntos,
     sumar_coeficientes,
 )
 
@@ -51,4 +52,15 @@ def Lagrange(puntos, x_evaluar=None) -> dict:
     return resultado
 
 def lagrange_method(data) -> dict:
-    return Lagrange(data.puntos, data.x_evaluar)
+    try:
+        puntos = parse_puntos(data.puntos)
+        if len(puntos) < 2:
+            raise ValueError("Se requieren al menos 2 puntos.")
+        vistas = set()
+        for x, _ in puntos:
+            if x in vistas:
+                raise ValueError(f"La x = {x:g} está repetida. Cada x debe ser única.")
+            vistas.add(x)
+        return Lagrange(puntos, data.x_evaluar)
+    except Exception as e:
+        return {"coeficientes": [], "grado": None, "tabla": [], "evaluacion": None, "mensaje": f"Error: {e}"}

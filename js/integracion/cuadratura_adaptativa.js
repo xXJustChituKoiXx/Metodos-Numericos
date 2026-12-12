@@ -13,15 +13,15 @@ import {
     formatearNumero,
     renderizarGrafica
 } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 function evaluarExpresionJS(expr, x) {
     const { sin, cos, tan, asin, acos, atan, exp, log, log10, sqrt, abs, PI: pi, E: e } = Math;
     const f = new Function(
-        "x", "sin", "cos", "tan", "asin", "acos", "atan", "exp", "log", "log10", "sqrt", "abs", "pi", "e",
-        `return (${expr.replace(/\bmath\./g, "").replace(/\^/g, "**")});`
+        "x", "sin", "cos", "tan", "asin", "acos", "atan", "exp", "log", "log10", "sqrt", "abs", "pi", "e", "sen", "ln",
+        `return (${expr.replace(/\bmath\./g, "").replace(/\^/g, "**").replace(/(?<![A-Za-z\d.])(\d+(?:\.\d+)?)\s*(?=[A-Za-z(])/g, "$1*")});`
     );
-    return Number(f(x, sin, cos, tan, asin, acos, atan, exp, log, log10, sqrt, abs, pi, e));
+    return Number(f(x, sin, cos, tan, asin, acos, atan, exp, log, log10, sqrt, abs, pi, e, sin, log));
 }
 
 function graficarCuadraturaAdaptativa(data, expr) {
@@ -181,7 +181,7 @@ export function cuadratura_adaptativa_init() {
 
         const respuesta = await conectApi(JSON.stringify(payload), "cuadratura_adaptativa");
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
 

@@ -69,7 +69,7 @@ parc1Button.addEventListener("click", () => {
         {"text" : "Steffensen"},
         {"text" : "Deflacion"},
         {"text" : "Horner"},
-        {"text" : "Müler"}
+        {"text" : "Müller"}
     ];
 
     //crea los elementos de este parcial
@@ -132,7 +132,7 @@ parc2Button.addEventListener("click", () => {
         {"text" : "Lagrange"},
         {"text" : "Neville"},
         {"text" : "Puntos igualmente espaciados"},
-        {"text" : "Diferiencias divididas"},
+        {"text" : "Diferencias divididas"},
         {"text" : "Splines Cubicos"},
         {"text" : "Hermite"},
     ];

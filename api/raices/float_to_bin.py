@@ -1,69 +1,109 @@
+"""Representacion IEEE 754 de un numero en 16, 32 o 64 bits.
+
+Se hace a mano (sin struct) para que se vea el procedimiento, pero con
+aritmetica exacta (Fraction) para no perder bits:
+  1. signo
+  2. exponente: la potencia de 2 tal que 1 <= |x| / 2^e < 2
+  3. mantisa: los bits despues del 1 implicito, redondeados al par mas cercano
+  4. casos especiales: cero (+0 y -0), subnormales, infinito y NaN
+"""
+from decimal import Decimal, InvalidOperation
+from fractions import Fraction
+
 from fastapi import HTTPException, status
 
-from auxiliares import dec_to_bin, int_to_bin, normalizar_bin
+FORMATOS = {
+    16: (15, 5, 10),     # (sesgo, bits de exponente, bits de mantisa)
+    32: (127, 8, 23),
+    64: (1023, 11, 52),
+}
+
+
+def _bits(valor: int, ancho: int) -> str:
+    return format(valor, f"0{ancho}b")
+
+
+def _redondear_par(numerador: int, denominador: int) -> int:
+    """Divide y redondea al entero mas cercano; en empate, al par."""
+    q, r = divmod(numerador, denominador)
+    if 2 * r > denominador or (2 * r == denominador and q % 2 == 1):
+        q += 1
+    return q
+
 
 def float_to_bin(data):
-    #validar los bits y asignar tamaños
-    if data.bits == 16:
-        despla_expo = 15
-        tam_exponente = 5
-        tam_mantisa = 10
-    elif data.bits == 32:
-        despla_expo = 127
-        tam_exponente = 8
-        tam_mantisa = 23
-    elif data.bits == 64:
-        despla_expo = 1023
-        tam_exponente = 11
-        tam_mantisa = 52
-    else:
+    if data.bits not in FORMATOS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="La representación debe ser de 16, 32 o 64 bits."
         )
-    #validar que se resiva un float
+    sesgo, tam_exponente, tam_mantisa = FORMATOS[data.bits]
+
+    texto = str(data.number).strip().replace(",", ".")
     try:
-        float(data.number)
-    except ValueError:
+        decimal = Decimal(texto)
+    except InvalidOperation:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="El número no es un float válido."
         )
 
-    #obtener signo
-    signo: int = 0 if float(data.number) >= 0 else 1
-    abs_number: str = data.number.replace("-", "")
-    #comprobar si es entero o float, separar y transformar en binario la parte entera y decimal por separado
-    if "." in abs_number:
-        dot_position: int = abs_number.find(".")
-        int_part: int = int(abs_number[:dot_position])
-        dec_part: float = float(abs_number[dot_position:])
-        
-        int_part_bin = int_to_bin(int_part)
-        dec_part_bin = dec_to_bin(dec_part, len(int_part_bin))
+    signo = 1 if decimal.is_signed() else 0   # tambien detecta -0
+    exp_max = (1 << tam_exponente) - 1
+    mensaje = ""
+
+    if decimal.is_nan():
+        exponente_bin = "1" * tam_exponente
+        mantisa = "1" + "0" * (tam_mantisa - 1)
+        mensaje = "NaN (no es un numero)."
+    elif decimal.is_infinite():
+        exponente_bin = "1" * tam_exponente
+        mantisa = "0" * tam_mantisa
+        mensaje = "Infinito."
     else:
-        int_part: int = int(abs_number)
-        dec_part: float = 0.0
-        
-        int_part_bin = int_to_bin(int_part)
-        dec_part_bin = "0"
+        valor = abs(Fraction(decimal))
+        if valor == 0:
+            exponente_bin = "0" * tam_exponente
+            mantisa = "0" * tam_mantisa
+            mensaje = "Cero con signo negativo." if signo else ""
+        else:
+            # exponente e tal que 2^e <= valor < 2^(e+1)
+            e = valor.numerator.bit_length() - valor.denominator.bit_length()
+            if Fraction(2) ** e > valor:
+                e -= 1
 
-    #unir las partes en un solo string para obtener el exponente y normalizar despues
-    normalizado = normalizar_bin(int_part_bin, dec_part_bin)
+            e_min = 1 - sesgo
+            if e < e_min:
+                # Subnormal: 0.mantisa * 2^(1 - sesgo)
+                escala = valor / (Fraction(2) ** e_min) * (1 << tam_mantisa)
+                m = _redondear_par(escala.numerator, escala.denominator)
+                if m >> tam_mantisa:          # se redondeo hasta el menor normal
+                    exponente_campo, m = 1, m - (1 << tam_mantisa)
+                else:
+                    exponente_campo = 0
+                    mensaje = "Numero subnormal (muy cercano a cero)."
+            else:
+                escala = valor / (Fraction(2) ** e) * (1 << tam_mantisa)
+                m = _redondear_par(escala.numerator, escala.denominator)
+                if m >> (tam_mantisa + 1):    # el redondeo paso a 2.0
+                    e += 1
+                    m >>= 1
+                m -= 1 << tam_mantisa         # quitar el 1 implicito
+                exponente_campo = e + sesgo
 
-    #desplazar el exponente segun el tamaño para convertirlo en un exponente sin signo y convertirlo en binario
-    exponente_con_sesgo = int(normalizado['exponente']) + despla_expo
-    exponente_bin = int_to_bin(exponente_con_sesgo).zfill(tam_exponente) #ZFILL RELLENA CON 0 AL INICIO DEL STRING SEGUN LO QUE FALTE(en enteros el cero a la derecha no cambia el valor)
+            if exponente_campo >= exp_max:
+                exponente_campo, m = exp_max, 0
+                mensaje = f"El numero no cabe en {data.bits} bits: se representa como infinito."
 
-    #recuperar mantiza normalisada, si le faltan bits se agregan a la derecha(en decimal el 0 a la derecha no afecta nada jaja)
-    mantisa_cruda = normalizado['bits_mantisa']
-    mantisa_final = mantisa_cruda.ljust(tam_mantisa, "0")[:tam_mantisa] #LJUST AGREGA 0 AL FINAL SEGUN LO QUE FALTE
-    
-    float_in_bin = f"{signo}{exponente_bin}{mantisa_final}"
+            exponente_bin = _bits(exponente_campo, tam_exponente)
+            mantisa = _bits(m, tam_mantisa)
+
+    float_in_bin = f"{signo}{exponente_bin}{mantisa}"
 
     return {
         "bit_signo": signo,
         "bits_exponente": exponente_bin,
-        "bits_mantisa": mantisa_final,
-        "float_in_bin": float_in_bin
+        "bits_mantisa": mantisa,
+        "float_in_bin": float_in_bin,
+        "mensaje": mensaje,
     }

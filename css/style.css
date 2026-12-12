@@ -613,3 +613,15 @@ sup,
     border-radius: 4px;
     padding: 1rem;
 }
+
+/* Textos de resultado en su propio renglon (antes "Raiz: 1.41Convergio..." salia pegado) */
+.resultado-texto,
+span.error-message {
+    display: block;
+    margin: 6px 0;
+}
+
+.resultado-texto + .error-message,
+.error-message + .resultado-texto {
+    margin-top: 6px;
+}

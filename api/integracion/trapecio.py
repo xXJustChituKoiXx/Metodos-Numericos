@@ -1,4 +1,4 @@
-from auxiliares import construir_funcion
+from auxiliares import construir_funcion, verificar_continua
 
 
 def _trapecio(data):
@@ -9,6 +9,7 @@ def _trapecio(data):
     if a == b:
         return {"resultado": 0.0, "tabla": [], "mensaje": "a = b → integral = 0"}
 
+    verificar_continua(f, a, b)
     h = (b - a) / n
     xs = [a + i * h for i in range(n + 1)]
     ys = [f(x) for x in xs]

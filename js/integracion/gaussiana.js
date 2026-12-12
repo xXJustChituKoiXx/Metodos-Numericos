@@ -3,7 +3,7 @@ import {
     createDiv, createSpan, createGenericTable
 } from "../factories.js";
 import { mostrarError, formatearNumero } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 export function gaussiana_init() {
     const article = document.querySelector("article");
@@ -71,7 +71,7 @@ export function gaussiana_init() {
         });
         const respuesta = await conectApi(body, "gaussiana");
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
         gaussiana_result(respuesta);

@@ -14,7 +14,7 @@ import {
     formatearNumero,
     renderizarGrafica
 } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 function graficarTrayectoriaEdo(data, idSeccion, idCanvas, titulo, etiquetaSerie) {
     const puntos = Array.isArray(data.puntos)
@@ -186,7 +186,7 @@ function construirFormularioEdo({
 
         const respuesta = await conectApi(JSON.stringify(payload), endpoint);
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
 

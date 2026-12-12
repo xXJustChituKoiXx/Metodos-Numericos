@@ -1,74 +1,86 @@
+"""Metodo de Steffensen para f(x) = 0.
+
+Se toma g(x) = x + f(x) y se acelera con Aitken:
+    p1 = g(p0),  p2 = g(p1)
+    p  = p0 - (p1 - p0)^2 / (p2 - 2*p1 + p0)
+que es lo mismo que  p = p0 - f(p0)^2 / (f(p0 + f(p0)) - f(p0)).
+
+Antes el metodo arrancaba siempre en el intervalo fijo [3, 5] con biseccion,
+por eso fallaba con x^2 - 2 y daba un valor equivocado con x^2 - 15.
+Ahora usa la aproximacion inicial x0 del usuario, o si no llega, busca
+un cambio de signo cerca del 0.
+"""
 from auxiliares import construir_funcion
-from modelos import BisexionModel
 
-from .bisexion import biseccion
-#primero se saca con otro metodo 2 aproximaciones p0 y p1
-#despues usando la formula p0 - (p1-p0)**2/(p2 -2p1 + p0)
-N_ITERAR = 3
-metodos = {
-    "Biseccion": biseccion
-}
 
-def formula(p0, p1, p2):
-    return p0 - (((p1 - p0) ** 2) / (p2 - 2 * p1 + p0))
+def _buscar_inicio(f):
+    """Primer cambio de signo cerca de 0, en ventanas cada vez mas grandes."""
+    for radio in (1, 10, 100, 1000):
+        n = 400
+        paso = 2 * radio / n
+        xs = [-radio + k * paso for k in range(n + 1)]
+        xs.sort(key=abs)
+        for x in xs:
+            for vecino in (x - paso, x + paso):
+                try:
+                    if f(x) == 0:
+                        return x
+                    if f(x) * f(vecino) < 0:
+                        return (x + vecino) / 2
+                except ValueError:
+                    continue
+    return None
 
-def Steffensen(f, aprox, MAX_iter, MAX_err):
-    print("entro")
+
+def Steffensen(f, p0, MAX_iter, MAX_err):
     tabla = []
-    i = 0
-    resultado = {"raiz": None, "tabla": tabla}
-    
-    p0 = aprox[N_ITERAR-3]
-    p1 = aprox[N_ITERAR-2]
-    p2 = aprox[N_ITERAR-1]
+    resultado = {"raiz": None, "tabla": tabla, "convergio": False, "mensaje": ""}
 
-    Error = abs(p2 - p1)
-
-    tabla.append([i+1, p0, p1, p2, Error])
-
-    while i <= MAX_iter:
-        aux = formula(p0, p1, p2)
-        p0 = p1
-        p1 = p2
-        p2 = aux
-
-        Error = abs(p2 - p1)
-        i += 1
-        tabla.append([i+1, p0, p1, p2, Error])
-
-        if abs(f(p2)) < MAX_err or Error <= MAX_err:
-            resultado["raiz"] = p2
+    for i in range(1, MAX_iter + 1):
+        fp0 = f(p0)
+        if fp0 == 0:
+            resultado.update(raiz=p0, convergio=True, mensaje=f"Convergió en {i - 1} iteraciones.")
             return resultado
-        
 
-    resultado["raiz"] = p2
+        p1 = p0 + fp0
+        p2 = p1 + f(p1)
+        denominador = p2 - 2 * p1 + p0
+        if denominador == 0:
+            resultado.update(
+                raiz=p0,
+                mensaje=f"En la iteracion {i} el denominador se hizo cero. Prueba con otro x0.",
+            )
+            return resultado
+
+        p = p0 - (p1 - p0) ** 2 / denominador
+        error = abs(p - p0)
+        tabla.append([i, p0, p1, p2, error])
+
+        if error <= MAX_err:
+            resultado.update(raiz=p, convergio=True, mensaje=f"Convergió en {i} iteraciones.")
+            return resultado
+        p0 = p
+
+    resultado.update(
+        raiz=p0,
+        mensaje=(
+            f"No convergió en {MAX_iter} iteraciones: el último valor no es una raíz "
+            "confiable. Prueba con otro x0."
+        ),
+    )
     return resultado
+
 
 def ctr_Steff(data):
-    metodo="Biseccion"
-    f = construir_funcion(data.function)
-    a= 3
-    b= 5
-    MAX_err = data.error_max
-    MAX_iter = data.max_iter
-    
-    if metodo not in metodos:
-        return {"raiz": None, "tabla": []}
-
-    b_json = BisexionModel(
-        function=data.function,
-        a=a,
-        b=b,
-        error_max=data.error_max,
-        max_iter=N_ITERAR
-    )
-        
-    primeros = metodos[metodo](b_json)
-    
-    if primeros.get("raiz") is None and "aproximaciones" not in primeros:
-        resultado = primeros
-    else:
-        resultado = Steffensen(f, primeros["aproximaciones"], MAX_iter, MAX_err)
-        
-        
-    return resultado
+    try:
+        f = construir_funcion(data.function)
+        x0 = data.x0
+        if x0 is None:
+            x0 = _buscar_inicio(f)
+            if x0 is None:
+                mensaje = "No encontré un cambio de signo en [-1000, 1000]. Escribe una aproximación inicial x0."
+                return {"raiz": None, "tabla": [], "convergio": False, "mensaje": mensaje, "error": mensaje}
+        return Steffensen(f, float(x0), data.max_iter, data.error_max)
+    except (ValueError, OverflowError, ZeroDivisionError) as e:
+        mensaje = f"Error: {e}"
+        return {"raiz": None, "tabla": [], "convergio": False, "mensaje": mensaje, "error": mensaje}

@@ -1,4 +1,4 @@
-from auxiliares import construir_funcion
+from auxiliares import construir_funcion, verificar_continua
 
 MAX_NIVELES = 15
 
@@ -75,6 +75,7 @@ def _romberg(f, data, error_max: float, max_niveles: int) -> dict:
         raise ValueError("Los limites 'a' y 'b' no pueden ser iguales.")
 
     a, b = float(data.a), float(data.b)
+    verificar_continua(f, a, b)
     pasos = [2 ** i for i in range(max_niveles)]
     extremos = f(a) + f(b)
     interiores = 0.0

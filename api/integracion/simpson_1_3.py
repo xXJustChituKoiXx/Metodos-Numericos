@@ -1,5 +1,6 @@
 from auxiliares import (
     construir_funcion,
+    verificar_continua,
     generar_nodos_equiespaciados,
     parse_puntos,
     simpson_1_3_panel,
@@ -82,6 +83,7 @@ def _resolver_modo_funcion(data) -> dict:
     n_val = 2 if data.n is None else int(data.n)
     a, b, n_sub, h = validar_intervalo_y_paso(data.a, data.b, n=n_val, multiplo=2)
     f = construir_funcion(data.function)
+    verificar_continua(f, a, b)
     xs, _ = generar_nodos_equiespaciados(a, b, n_sub)
     ys = [f(x) for x in xs]
 

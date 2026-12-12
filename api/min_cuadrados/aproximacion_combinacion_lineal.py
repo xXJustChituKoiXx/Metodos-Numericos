@@ -1,32 +1,18 @@
 import math
+from fractions import Fraction
 
-from sympy import E, cos, exp, lambdify, log, pi, sin, sqrt, symbols, tan
-from sympy.parsing.sympy_parser import (
-    convert_xor,
-    implicit_multiplication_application,
-    parse_expr,
-    standard_transformations,
-)
+from sympy import Symbol, lambdify
 
-from auxiliares import parse_puntos
+from auxiliares import parse_puntos, parsear_expresion
 from min_cuadrados.aproximacion_polinomica import _invertir
 
 MAX_FUNCIONES = 8
-X = symbols("x")
-NOMBRES = {
-    "x": X, "e": E, "pi": pi,
-    "sin": sin, "sen": sin, "Sin": sin, "Sen": sin,
-    "cos": cos, "Cos": cos, "tan": tan, "Tan": tan,
-    "exp": exp, "Exp": exp, "log": log, "ln": log, "sqrt": sqrt,
-}
-TRANSFORMACIONES = standard_transformations + (implicit_multiplication_application, convert_xor)
+X = Symbol("x")
 
 
 def _construir_base(expresion: str):
-    expr = parse_expr(expresion.strip(), local_dict=NOMBRES, transformations=TRANSFORMACIONES)
-    libres = expr.free_symbols - {X}
-    if libres:
-        raise ValueError(f"'{expresion}' solo puede depender de x (sobra: {', '.join(map(str, libres))}).")
+    # Lector seguro compartido: misma sintaxis que el resto de los metodos.
+    expr = parsear_expresion(expresion)
     return lambdify(X, expr, modules="math")
 
 
@@ -64,20 +50,29 @@ def _aproximacion_combinacion_lineal(data) -> dict:
 
     Z = [[_evaluar(z, f"z{j}(x)", x) for j, z in enumerate(bases)] for x in xs]
     ZT = _transpuesta(Z)
-    ZTZ = _multiplicar(ZT, Z)
-    ZTY = [fila[0] for fila in _multiplicar(ZT, [[y] for y in ys])]
+
+    # Productos con fracciones exactas: con x grandes (ej. anos) los
+    # numeros flotantes perdian precision y el ajuste salia mal.
+    Zf = [[Fraction(v) for v in fila] for fila in Z]
+    ZTf = _transpuesta(Zf)
+    ZTZ_exacta = _multiplicar(ZTf, Zf)
+    ZTY_exacta = [fila[0] for fila in _multiplicar(ZTf, [[Fraction(y)] for y in ys])]
 
     try:
-        inversa = _invertir(ZTZ)
+        inversa_exacta = _invertir(ZTZ_exacta)
     except ValueError:
         raise ValueError("ZᵀZ es singular: las funciones no son linealmente independientes en estos puntos.")
 
-    a = [sum(inversa[i][j] * ZTY[j] for j in range(k)) for i in range(k)]
+    a_exacta = [sum(inversa_exacta[i][j] * ZTY_exacta[j] for j in range(k)) for i in range(k)]
+    a = [float(v) for v in a_exacta]
+    ZTZ = [[float(v) for v in fila] for fila in ZTZ_exacta]
+    ZTY = [float(v) for v in ZTY_exacta]
+    inversa = [[float(v) for v in fila] for fila in inversa_exacta]
 
     def f(x):
-        return sum(aj * _evaluar(z, f"z{j}(x)", x) for j, (aj, z) in enumerate(zip(a, bases)))
+        return float(sum(aj * Fraction(_evaluar(z, f"z{j}(x)", x)) for j, (aj, z) in enumerate(zip(a_exacta, bases))))
 
-    y_aprox = [sum(aj * zj for aj, zj in zip(a, fila)) for fila in Z]
+    y_aprox = [float(sum(aj * zj for aj, zj in zip(a_exacta, fila))) for fila in Zf]
     errores = [y - ya for y, ya in zip(ys, y_aprox)]
     sse = sum(e * e for e in errores)
 

@@ -1,38 +1,172 @@
-import cmath
 import math
+import re
+from fractions import Fraction
 
+from sympy import (
+    Abs, E, FiniteSet, Interval, N, Rational, Symbol, acos, asin, atan, cos, cosh, exp, log, pi,
+    sin, sinh, sqrt, tan, tanh,
+)
+from sympy.calculus.util import continuous_domain
 from sympy.parsing.sympy_parser import (
+    convert_xor,
     implicit_multiplication_application,
     parse_expr,
     standard_transformations,
 )
+
+# ---------------------------------------------------------------------------
+# Lectura segura de expresiones
+# Antes se usaba eval/parse_expr directo sobre el texto del usuario, lo que
+# permitia ejecutar codigo. Ahora el texto se revisa primero: solo se aceptan
+# numeros, operadores, parentesis, las variables del metodo y las funciones
+# de esta lista. Con eso, todos los metodos aceptan la misma sintaxis.
+# ---------------------------------------------------------------------------
+
+TRANSFORMACIONES = standard_transformations + (
+    implicit_multiplication_application,
+    convert_xor,
+)
+
 FUNCIONES_PERMITIDAS = {
-    "sin": math.sin,
-    "cos": math.cos,
-    "tan": math.tan,
-    "asin": math.asin,
-    "acos": math.acos,
-    "atan": math.atan,
-    "exp": math.exp,
-    "log": math.log,
-    "log10": math.log10,
-    "sqrt": math.sqrt,
-    "abs": abs,
-    "pi": math.pi,
-    "e": math.e,
+    "sin": sin, "sen": sin, "cos": cos, "tan": tan,
+    "asin": asin, "acos": acos, "atan": atan,
+    "sinh": sinh, "cosh": cosh, "tanh": tanh,
+    "exp": exp, "log": log, "ln": log, "log10": lambda z: log(z, 10),
+    "sqrt": sqrt, "abs": Abs,
 }
+CONSTANTES_PERMITIDAS = {"e": E, "pi": pi}
+
+_NUMERO = re.compile(r"(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?")
+_NOMBRE = re.compile(r"[A-Za-z][A-Za-z0-9]*")
+_CARACTERES_VALIDOS = re.compile(r"^[0-9A-Za-z\s.+\-*/^(),]*$")
+
+
+def parsear_expresion(expresion, variables=("x",), alias=None):
+    """Convierte el texto en una expresion de SymPy, sin ejecutar codigo.
+
+    variables : nombres de variables aceptadas (ej. ("x",) o ("x", "y"))
+    alias     : nombres extra que equivalen a una variable (ej. {"t": "x"})
+    """
+    if expresion is None or not str(expresion).strip():
+        raise ValueError("Escribe una funcion.")
+
+    texto = str(expresion).strip()
+    if not _CARACTERES_VALIDOS.match(texto):
+        raise ValueError(
+            f"La funcion '{texto}' tiene caracteres no permitidos. "
+            "Usa solo numeros, x, operadores (+ - * / ^) y parentesis."
+        )
+    if re.search(r"\.(?!\d)", texto):
+        raise ValueError(f"La funcion '{texto}' tiene un punto que no es parte de un numero.")
+
+    alias = alias or {}
+    simbolos = {v: Symbol(v) for v in variables}
+    permitidos = {**FUNCIONES_PERMITIDAS, **CONSTANTES_PERMITIDAS}
+
+    # Pasar a minusculas los nombres conocidos (Sin -> sin, X -> x) y
+    # rechazar cualquier otro nombre (asi no se cuela codigo).
+    def normalizar(match):
+        nombre = match.group(0)
+        if nombre in simbolos or nombre in permitidos or nombre in alias:
+            return nombre
+        if nombre.lower() in simbolos or nombre.lower() in permitidos or nombre.lower() in alias:
+            return nombre.lower()
+        raise ValueError(
+            f"No reconozco '{nombre}' en la funcion. Variables validas: "
+            f"{', '.join(list(variables) + list(alias))}. Para multiplicar usa * (ej. x*y)."
+        )
+
+    partes = []
+    ultimo = 0
+    for m in _NUMERO.finditer(texto):
+        partes.append(_NOMBRE.sub(normalizar, texto[ultimo:m.start()]))
+        partes.append(m.group(0))
+        ultimo = m.end()
+    partes.append(_NOMBRE.sub(normalizar, texto[ultimo:]))
+    texto = "".join(partes)
+
+    local = {**permitidos, **simbolos}
+    for nombre, destino in alias.items():
+        local[nombre] = simbolos[destino]
+
+    try:
+        expr = parse_expr(texto, local_dict=local, transformations=TRANSFORMACIONES)
+    except Exception:
+        raise ValueError(
+            f"La funcion '{expresion}' no es valida. Revisa parentesis y operadores."
+        ) from None
+
+    if not hasattr(expr, "free_symbols"):
+        raise ValueError(f"La funcion '{expresion}' no es valida.")
+    sobran = expr.free_symbols - set(simbolos.values())
+    if sobran:
+        raise ValueError(f"La funcion '{expresion}' usa variables no validas: {', '.join(map(str, sobran))}.")
+    return expr
+
+
+def _formato_punto(valor) -> str:
+    try:
+        return f"{float(valor):g}"
+    except (TypeError, ValueError):
+        return str(valor)
+
+
+def valor_real(valor, donde: str) -> float:
+    """Convierte un resultado de SymPy a float, con un mensaje claro si no se puede."""
+    try:
+        c = complex(N(valor))
+    except OverflowError:
+        raise ValueError(f"El valor se disparo a infinito en {donde}.") from None
+    except (TypeError, ValueError):
+        raise ValueError(f"La funcion no esta definida en {donde}.") from None
+    if math.isinf(c.real) or math.isinf(c.imag):
+        raise ValueError(f"El valor se disparo a infinito en {donde}.")
+    if not (math.isfinite(c.real) and math.isfinite(c.imag)):
+        raise ValueError(f"La funcion no esta definida en {donde}.")
+    if abs(c.imag) > 1e-12 * max(1.0, abs(c.real)):
+        raise ValueError(f"La funcion no da un valor real en {donde}.")
+    return c.real
+
 
 def construir_funcion(expresion: str):
-    transformations = standard_transformations + (
-        implicit_multiplication_application,
-    )
-    funcion = parse_expr(
-        expresion,
-        transformations=transformations
-    )
-    def f(x):
-        return float(funcion.subs("x", x))
+    expr = parsear_expresion(expresion)
+    x = Symbol("x")
+
+    def f(valor_x):
+        return valor_real(expr.subs(x, valor_x), f"x = {_formato_punto(valor_x)}")
+
+    f.expr = expr
     return f
+
+
+def verificar_continua(f, a: float, b: float) -> None:
+    """Avisa si la funcion se rompe (no es continua o no es real) dentro de (a, b).
+
+    Las formulas de integracion solo evaluan nodos sueltos, asi que sin este
+    chequeo darian un numero aunque la integral no exista (ej. 1/x en [-1, 2]).
+    """
+    expr = getattr(f, "expr", None)
+    if expr is None:
+        return
+    lo, hi = (a, b) if a < b else (b, a)
+    try:
+        r_lo, r_hi = Rational(repr(float(lo))), Rational(repr(float(hi)))
+        dominio = continuous_domain(expr, Symbol("x"), Interval(r_lo, r_hi))
+        fuera = Interval.open(r_lo, r_hi) - dominio
+        if fuera.is_empty is not False:
+            return
+    except Exception:
+        return
+    if isinstance(fuera, FiniteSet) and len(fuera) <= 3:
+        detalle = " (problema en x = " + ", ".join(str(p) for p in fuera) + ")"
+    elif isinstance(fuera, Interval):
+        detalle = f" (problema entre x = {fuera.start} y x = {fuera.end})"
+    else:
+        detalle = ""
+    raise ValueError(
+        f"La funcion no es continua (o no es real) en todo el intervalo [{lo:g}, {hi:g}]{detalle}, "
+        "asi que esta integral no se puede aproximar con este metodo."
+    )
 
 def int_to_bin(num: int) -> str:
     if num == 0:
@@ -84,21 +218,20 @@ def normalizar_bin(int_part: str, dec_part: str) -> dict:
     }
 
 def crear_funcion_compleja(funcion):
-    def f(x):
-        return eval(
-            funcion,
-            {
-                "x": x,
-                "sqrt": cmath.sqrt,
-                "sin": cmath.sin,
-                "cos": cmath.cos,
-                "tan": cmath.tan,
-                "exp": cmath.exp,
-                "log": cmath.log,
-                "pi": cmath.pi,
-                "e": cmath.e
-            }
-        )
+    """Funcion que acepta y devuelve numeros complejos (para Muller y Deflacion)."""
+    expr = parsear_expresion(funcion)
+    x = Symbol("x")
+
+    def f(z):
+        try:
+            c = complex(N(expr.subs(x, complex(z))))
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError(f"La funcion no esta definida en x = {z}.") from None
+        if not (math.isfinite(c.real) and math.isfinite(c.imag)):
+            raise ValueError(f"La funcion no esta definida en x = {z}.")
+        return c
+
+    f.expr = expr
     return f
 
 def convertir_complex(valor):
@@ -198,22 +331,30 @@ def simpson_1_3_panel(f, a: float, b: float) -> float:
     return (h / 3.0) * (f(a) + 4.0 * f(m) + f(b))
 
 def construir_edo(expresion: str):
-    expr_limpia = expresion.strip().replace("^", "**")
-    if "'" in expr_limpia or '"' in expr_limpia:
+    """f(x, y) para dy/dx = f(x, y). Acepta t como sinonimo de x en todos los metodos."""
+    if expresion and ("'" in expresion or '"' in expresion):
         raise ValueError("No se permiten comillas en la expresión de la EDO, debe ser una ecuacion de primer orden.")
 
-    transformations = standard_transformations + (
-        implicit_multiplication_application,
-    )
-    funcion = parse_expr(
-        expr_limpia,
-        transformations=transformations
-    )
+    expr = parsear_expresion(expresion, variables=("x", "y"), alias={"t": "x"})
+    sx, sy = Symbol("x"), Symbol("y")
 
     def f(x: float, y: float) -> float:
-        return float(funcion.subs({"x": x, "y": y}))
+        return valor_real(
+            expr.subs({sx: x, sy: y}),
+            f"x = {_formato_punto(x)}, y = {_formato_punto(y)}",
+        )
 
+    f.expr = expr
     return f
+
+
+def verificar_finito(valor: float, x: float) -> None:
+    """Corta la EDO con un mensaje claro si la solucion se dispara a infinito."""
+    if not math.isfinite(valor) or abs(valor) > 1e100:
+        raise ValueError(
+            f"La solucion se disparo (diverge) cerca de x = {x:g}. "
+            "Prueba con un paso h mas chico o un intervalo mas corto."
+        )
 
 def preparar_malla_edo(
     x0: float,
@@ -265,10 +406,17 @@ def paso_rk4(f, x: float, y: float, h: float) -> float:
     k4 = f(x + h, y + h * k3)
     return y + (h / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
 
-def generar_puntos_curva(coeficientes: list[float], xs: list[float], num_muestras: int = 80) -> list[list[float]]:
-    """Genera pares [x, P(x)] en el rango de xs para graficar la curva en el frontend."""
+def generar_puntos_curva(coeficientes, xs: list[float], num_muestras: int = 80) -> list[list[float]]:
+    """Genera pares [x, P(x)] en el rango de xs para graficar la curva en el frontend.
+
+    coeficientes puede ser la lista de coeficientes o directamente una funcion P(x).
+    """
     if not xs:
         return []
+    if callable(coeficientes):
+        evaluar = coeficientes
+    else:
+        evaluar = lambda x: evaluar_coeficientes(coeficientes, x)
     x_min = min(xs)
     x_max = max(xs)
     if abs(x_max - x_min) < 1e-12:
@@ -277,6 +425,6 @@ def generar_puntos_curva(coeficientes: list[float], xs: list[float], num_muestra
 
     paso = (x_max - x_min) / (num_muestras - 1)
     return [
-        [float(x_min + i * paso), float(evaluar_coeficientes(coeficientes, x_min + i * paso))]
+        [float(x_min + i * paso), float(evaluar(x_min + i * paso))]
         for i in range(num_muestras)
     ]

@@ -10,7 +10,7 @@ import {
     createChartCanvas
 } from "../factories.js";
 import { mostrarError, formatearNumero, evaluarPolinomio, renderizarGrafica } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 export function hermite_init() {
     const article = document.querySelector("article");
@@ -42,9 +42,9 @@ export function hermite_init() {
             const btnEliminar = fila.querySelector(".btn-eliminar-fila");
             if (btnEliminar) {
                 if (filas.length > 2 && index >= 2) {
-                    btnEliminar.style.display = "inline-block";
+                    btnEliminar.style.visibility = "visible";
                 } else {
-                    btnEliminar.style.display = "none";
+                    btnEliminar.style.visibility = "hidden";
                 }
             }
         });
@@ -182,7 +182,7 @@ export function hermite_init() {
 
         const respuesta = await conectApi(body, "hermite");
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
 

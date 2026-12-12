@@ -1,8 +1,6 @@
 from math import sqrt
 
-from auxiliares import construir_funcion
-
-from auxiliares import construir_funcion
+from auxiliares import construir_funcion, verificar_continua
 
 GAUSS_NODES = {
     2: ([-1 / sqrt(3), 1 / sqrt(3)], [1.0, 1.0]),
@@ -31,6 +29,9 @@ def _gaussiana(data):
     if m < 1:
         return {"resultado": None, "tabla": [], "mensaje": "m debe ser >= 1"}
 
+    if a == b:
+        return {"resultado": 0.0, "tabla": [], "mensaje": "a = b → integral = 0"}
+    verificar_continua(f, a, b)
     h = (b - a) / m
     total = 0.0
     tabla = []

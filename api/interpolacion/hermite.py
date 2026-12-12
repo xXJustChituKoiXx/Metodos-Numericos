@@ -49,6 +49,31 @@ def _coeficientes_newton_hermite(z, diagonal):
 
 
 def _raices_reales(coeficientes, a, b, subdivisiones=1000, tol=1e-10, max_iter=100):
+    """Raices reales en [a, b]: cambios de signo + raices dobles.
+
+    Una raiz doble (la curva toca el eje sin cruzarlo) no cambia de signo,
+    asi que tambien se revisan los puntos criticos (raices de P') donde P
+    vale practicamente 0.
+    """
+    raices = _cambios_de_signo(coeficientes, a, b, subdivisiones, tol, max_iter)
+
+    grado = len(coeficientes) - 1
+    if grado >= 2:
+        derivada = [c * (grado - i) for i, c in enumerate(coeficientes[:-1])]
+        escala = max(abs(evaluar_coeficientes(coeficientes, a + k * (b - a) / 50)) for k in range(51))
+        escala = max(escala, max(abs(c) for c in coeficientes), 1.0)
+        for c in _cambios_de_signo(derivada, a, b, subdivisiones, 1e-14, max_iter):
+            if abs(evaluar_coeficientes(coeficientes, c)) <= 1e-9 * escala:
+                raices.append(c)
+
+    unicas = []
+    for r in sorted(raices):
+        if not unicas or abs(r - unicas[-1]) > 1e-6:
+            unicas.append(0.0 if abs(r) < 1e-8 else round(r, 10))
+    return unicas
+
+
+def _cambios_de_signo(coeficientes, a, b, subdivisiones=1000, tol=1e-10, max_iter=100):
     if len(coeficientes) <= 1:
         return []
 
@@ -81,11 +106,7 @@ def _raices_reales(coeficientes, a, b, subdivisiones=1000, tol=1e-10, max_iter=1
     if abs(y_izq) < tol:
         raices.append(x_izq)
 
-    unicas = []
-    for r in sorted(raices):
-        if not unicas or abs(r - unicas[-1]) > 1e-6:
-            unicas.append(0.0 if abs(r) < 1e-8 else round(r, 10))
-    return unicas
+    return raices
 
 
 def interpolacion_hermite(puntos, x_evaluar=None) -> dict:

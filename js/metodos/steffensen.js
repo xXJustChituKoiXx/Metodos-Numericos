@@ -9,7 +9,7 @@ import {
 } from "../factories.js";
 
 import { mostrarError, formatearNumero } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 export function steffensen_init() {
     const article = document.querySelector("article");
@@ -41,6 +41,22 @@ export function steffensen_init() {
         "text",
         "Ej: x**3 - x - 2"
     );
+
+    // ----- Aproximacion inicial -----
+    const labelX0 = createLabel(
+        "label-x0-steffensen",
+        "label-input",
+        "input-x0-steffensen",
+        "Aproximacion inicial x0 (opcional):"
+    );
+
+    const inputX0 = createInput(
+        "input-x0-steffensen",
+        "input-number",
+        "number",
+        "Ej: 1.5 (vacio = se busca solo)"
+    );
+    inputX0.step = "any";
 
     // ----- Error maximo -----
     const labelError = createLabel(
@@ -95,6 +111,8 @@ export function steffensen_init() {
     inputDiv.appendChild(titleH2);
     inputDiv.appendChild(labelFuncion);
     inputDiv.appendChild(inputFuncion);
+    inputDiv.appendChild(labelX0);
+    inputDiv.appendChild(inputX0);
     inputDiv.appendChild(labelError);
     inputDiv.appendChild(inputError);
     inputDiv.appendChild(labelIter);
@@ -109,10 +127,17 @@ export function steffensen_init() {
         const funcion  = inputFuncion.value.trim();
         const errorMax = inputError.value;
         const maxIter  = inputIter.value;
+        const x0Texto  = inputX0.value.trim();
 
         // ----- Validacion: funcion -----
         if (funcion === "") {
             mostrarError(errorMensaje, "Escriba una funcion.");
+            return;
+        }
+
+        // ----- Validacion: x0 -----
+        if (x0Texto !== "" && !isFinite(Number(x0Texto))) {
+            mostrarError(errorMensaje, "La aproximacion inicial debe ser un numero.");
             return;
         }
 
@@ -139,7 +164,8 @@ export function steffensen_init() {
         const body = JSON.stringify({
             "function":  funcion,
             "error_max": Number(errorMax),
-            "max_iter":  Number(maxIter)
+            "max_iter":  Number(maxIter),
+            "x0":        x0Texto === "" ? null : Number(x0Texto)
         });
 
         const respuesta = await conectApi(body, "steffensen");
@@ -147,7 +173,7 @@ export function steffensen_init() {
         if (!respuesta) {
             mostrarError(
                 errorMensaje,
-                "No se pudo conectar con el servidor."
+                mensajeErrorApi()
             );
             return;
         }
@@ -199,8 +225,8 @@ function steffensen_result(data) {
     // ----- Raiz encontrada -----
     const raizSpan = createSpan(
         "raiz-steffensen",
-        "resultado-texto",
-        "Raiz aproximada: " + formatearNumero(data.raiz)
+        data.convergio === false ? "error-message" : "resultado-texto",
+        (data.convergio === false ? "Ultima aproximacion (no convergio): " : "Raiz aproximada: ") + formatearNumero(data.raiz)
     );
     resultDiv.appendChild(raizSpan);
 

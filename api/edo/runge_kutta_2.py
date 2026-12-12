@@ -1,6 +1,6 @@
 import re
 
-from auxiliares import construir_edo, preparar_malla_edo
+from auxiliares import construir_edo, verificar_finito, preparar_malla_edo
 
 
 def _runge_kutta_2(data) -> dict:
@@ -22,6 +22,7 @@ def _runge_kutta_2(data) -> dict:
         k2 = f(x_act + 0.5 * h_paso, y_actual + 0.5 * h_paso * k1)
 
         y_actual = y_actual + h_paso * k2
+        verificar_finito(y_actual, xs[i + 1])
         ys.append(y_actual)
         tabla.append([i + 1, xs[i + 1], y_actual, k1, k2, h_paso])
 

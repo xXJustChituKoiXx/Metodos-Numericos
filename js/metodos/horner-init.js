@@ -8,7 +8,7 @@ import {
     createGenericTable
 } from "../factories.js";
 import { mostrarError, formatearNumero } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 
 export function horner_init() {
@@ -154,7 +154,7 @@ export function horner_init() {
         const respuesta = await conectApi(body, "horner");
 
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
 
@@ -191,8 +191,8 @@ export function horner_result(data) {
 
     const raizSpan = createSpan(
         "raiz-horner",
-        "resultado-texto",
-        "Raiz aproximada: " + data.raiz
+        data.convergio === false ? "error-message" : "resultado-texto",
+        (data.convergio === false ? "Ultima aproximacion (no convergio): " : "Raiz aproximada: ") + data.raiz
     );
     resultDiv.appendChild(raizSpan);
 

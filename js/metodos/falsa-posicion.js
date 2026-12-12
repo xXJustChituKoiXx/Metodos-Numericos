@@ -9,7 +9,7 @@ import {
 } from "../factories.js";
 
 import { mostrarError, formatearNumero } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 export function falsa_posicion_init() {
     const article = document.querySelector("article");
@@ -200,7 +200,7 @@ export function falsa_posicion_init() {
         if (!respuesta) {
             mostrarError(
                 errorMensaje,
-                "No se pudo conectar con el servidor."
+                mensajeErrorApi()
             );
             return;
         }
@@ -255,8 +255,8 @@ function falsa_posicion_result(data) {
 
     const raizSpan = createSpan(
         "raiz-falsa-posicion",
-        "resultado-texto",
-        "Raiz aproximada: " + formatearNumero(data.raiz)
+        data.convergio === false ? "error-message" : "resultado-texto",
+        (data.convergio === false ? "Ultima aproximacion (no convergio): " : "Raiz aproximada: ") + formatearNumero(data.raiz)
     );
 
     resultDiv.appendChild(raizSpan);

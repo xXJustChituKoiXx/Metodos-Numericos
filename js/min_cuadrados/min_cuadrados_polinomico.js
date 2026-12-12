@@ -10,7 +10,7 @@ import {
     createChartCanvas
 } from "../factories.js";
 import { mostrarError, formatearNumero, renderizarGrafica } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 export function min_cuadrados_init() {
     const article = document.querySelector("article");
@@ -41,7 +41,7 @@ export function min_cuadrados_init() {
         filas.forEach((fila, index) => {
             const btnEliminar = fila.querySelector(".btn-eliminar-fila");
             if (btnEliminar) {
-                btnEliminar.style.display = filas.length > 2 && index >= 2 ? "inline-block" : "none";
+                btnEliminar.style.visibility = filas.length > 2 && index >= 2 ? "visible" : "hidden";
             }
         });
     }
@@ -200,7 +200,7 @@ export function min_cuadrados_init() {
 
         const respuesta = await conectApi(body, "min_cuadrados_polinomico");
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
 

@@ -171,7 +171,11 @@ function createPolynomial(idContenedor, claseCss, coeficientes) {
 
         let omitirCoef = (Math.abs(absC - 1) < 1e-12 && grado > 0);
         if (!omitirCoef || grado === 0) {
-            let valRedondeado = Math.abs(absC - Math.round(absC)) < 1e-9 ? Math.round(absC) : Number(absC.toFixed(4));
+            // Cifras significativas: con 4 decimales fijos, 0.000166 salia como 0.0002
+            // y el polinomio ya no servia para evaluar con x grandes.
+            let valRedondeado = Math.abs(absC - Math.round(absC)) < 1e-9
+                ? Math.round(absC)
+                : (absC >= 1e-4 && absC < 1e7 ? Number(absC.toPrecision(6)) : absC.toExponential(4));
             let coefSpan = createSpan("", "poly-coef", valRedondeado.toString());
             container.appendChild(coefSpan);
         }
@@ -211,7 +215,7 @@ function createChartCanvas(idSeccion, idCanvas, tituloGrafica = "Grafica de Resu
     return section;
 }
 
-function renderizarGraficaMultiplesPolinomios(idCanvas, listaPolinomiosCoeficientes, listaPuntosIntervalos) {
+function renderizarGraficaMultiplesPolinomios(idCanvas, listaPolinomiosCoeficientes, listaPuntosIntervalos, etiquetas = null) {
     const datasets = [];
     const colores = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#ec4899'];
 
@@ -234,7 +238,7 @@ function renderizarGraficaMultiplesPolinomios(idCanvas, listaPolinomiosCoeficien
         }
 
         datasets.push({
-            label: `Polinomio ${index + 1}`,
+            label: etiquetas && etiquetas[index] ? etiquetas[index] : `Polinomio ${index + 1}`,
             data: puntosCurva,
             type: 'line',
             borderColor: colores[index % colores.length],

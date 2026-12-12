@@ -1,4 +1,4 @@
-from auxiliares import construir_edo, preparar_malla_edo
+from auxiliares import construir_edo, verificar_finito, preparar_malla_edo
 
 
 def _euler(data) -> dict:
@@ -19,6 +19,7 @@ def _euler(data) -> dict:
         h_paso = xs[i + 1] - x_act
         y_siguiente = y_actual + h_paso * pendiente
 
+        verificar_finito(y_siguiente, xs[i + 1])
         y_actual = y_siguiente
         ys.append(y_actual)
         f_sig = f(xs[i + 1], y_actual)

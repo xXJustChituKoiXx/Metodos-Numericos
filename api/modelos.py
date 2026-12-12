@@ -49,6 +49,8 @@ class SteffencenModel(BaseModel):
     function: str
     error_max: float = 1e-8
     max_iter: int = 100
+    # Aproximacion inicial (opcional): si no llega, se busca un cambio de signo.
+    x0: Optional[float] = None
 
 
 class MullerModel(BaseModel):
@@ -68,10 +70,14 @@ class HornerModel(BaseModel):
 
 
 class DeflacionModel(BaseModel):
-    function: str
-    x0: float
-    x1: float
-    x2: float
+    # El front manda la funcion, los coeficientes y el grado. x0, x1 y x2
+    # quedan opcionales (puntos iniciales de Muller) por compatibilidad.
+    function: Optional[str] = None
+    coeficientes: Optional[Union[str, List[Union[float, str]]]] = None
+    grado: Optional[int] = None
+    x0: Optional[float] = None
+    x1: Optional[float] = None
+    x2: Optional[float] = None
     error_max: float = 1e-8
     max_iter: int = 100
 

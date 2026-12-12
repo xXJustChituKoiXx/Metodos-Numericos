@@ -1,6 +1,6 @@
 import re
 
-from auxiliares import construir_edo, paso_rk4, preparar_malla_edo
+from auxiliares import construir_edo, verificar_finito, paso_rk4, preparar_malla_edo
 
 
 def _adams_bashforth(data) -> dict:
@@ -25,6 +25,7 @@ def _adams_bashforth(data) -> dict:
             y_sig = ys[i] + (h_paso / 12.0) * (23.0 * fs[i] - 16.0 * fs[i - 1] + 5.0 * fs[i - 2])
             etapa = "AB3"
 
+        verificar_finito(y_sig, xs[i + 1])
         ys.append(y_sig)
         fs.append(f(xs[i + 1], y_sig))
         tabla.append([i + 1, xs[i + 1], y_sig, fs[-1], h_paso, etapa])

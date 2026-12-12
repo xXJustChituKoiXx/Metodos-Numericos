@@ -15,7 +15,7 @@ import {
     formatearNumero,
     renderizarGrafica
 } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 function graficarFuncion5Puntos(data, expr) {
     const x2 = Number(data.x_evaluar);
@@ -24,15 +24,15 @@ function graficarFuncion5Puntos(data, expr) {
 
     const { sin, cos, tan, asin, acos, atan, exp, log, log10, sqrt, abs, PI: pi, E: e } = Math;
     const f = new Function(
-        "x", "sin", "cos", "tan", "asin", "acos", "atan", "exp", "log", "log10", "sqrt", "abs", "pi", "e",
-        `return (${expr.replace(/\bmath\./g, "").replace(/\^/g, "**")});`
+        "x", "sin", "cos", "tan", "asin", "acos", "atan", "exp", "log", "log10", "sqrt", "abs", "pi", "e", "sen", "ln",
+        `return (${expr.replace(/\bmath\./g, "").replace(/\^/g, "**").replace(/(?<![A-Za-z\d.])(\d+(?:\.\d+)?)\s*(?=[A-Za-z(])/g, "$1*")});`
     );
 
     const radio = Math.max(h * 3.0, 0.5);
     const curva = [];
     for (let i = 0; i <= 120; i++) {
         const x = (x2 - radio) + (i * (2 * radio)) / 120;
-        const y = Number(f(x, sin, cos, tan, asin, acos, atan, exp, log, log10, sqrt, abs, pi, e));
+        const y = Number(f(x, sin, cos, tan, asin, acos, atan, exp, log, log10, sqrt, abs, pi, e, sin, log));
         if (isFinite(y)) curva.push({ x, y });
     }
 
@@ -257,7 +257,7 @@ export function derivacion_5puntos_init() {
 
         const respuesta = await conectApi(JSON.stringify(payload), "derivacion_5_puntos");
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
 

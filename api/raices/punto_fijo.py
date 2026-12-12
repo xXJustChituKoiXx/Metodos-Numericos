@@ -1,34 +1,7 @@
 import math
-#Diccionario de funciones y constantes permititdas
 
-FUNCIONES_PERMITIDAS = {
-    "sin": math.sin,
-    "cos": math.cos,
-    "tan": math.tan,
-    "asin": math.asin,
-    "acos": math.acos,
-    "atan": math.atan,
-    "sinh": math.sinh,
-    "cosh": math.cosh,
-    "tanh": math.tanh,
-    "exp": math.exp,
-    "log": math.log,
-    "log10": math.log10,
-    "sqrt": math.sqrt,
-    "abs": abs,
-    "pi": math.pi,
-    "e": math.e,
-}
-
-
-def construir_funcion(funcion: str):
-    """Convierte un string en una funcion de Python."""
-    def g(x: float) -> float:
-        entorno = dict(FUNCIONES_PERMITIDAS)
-        entorno["x"] = x
-        return float(eval(funcion, {"__builtins__": {}}, entorno))
-
-    return g
+# La g(x) se lee con el lector seguro compartido (antes se usaba eval).
+from auxiliares import construir_funcion
 
 
 def punto_fijo(funcion: str, a: float,
@@ -60,8 +33,8 @@ def punto_fijo(funcion: str, a: float,
     try:
         g = construir_funcion(funcion)
         g(float(a))
-    except Exception:
-        resultado["mensaje"] = ("La funcion no es valida. Usa 'x' como variable ")
+    except Exception as e:
+        resultado["mensaje"] = f"La funcion no es valida: {e}"
         return resultado
 
     # --- validaciones de los parametros ---

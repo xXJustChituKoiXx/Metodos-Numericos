@@ -14,7 +14,7 @@ import {
     formatearNumero,
     renderizarGrafica
 } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 const MIN_PUNTOS_S38 = 4;
 const PASO_PUNTOS_S38 = 3;
@@ -22,10 +22,10 @@ const PASO_PUNTOS_S38 = 3;
 function evaluarExpresionJS(expr, x) {
     const { sin, cos, tan, asin, acos, atan, exp, log, log10, sqrt, abs, PI: pi, E: e } = Math;
     const f = new Function(
-        "x", "sin", "cos", "tan", "asin", "acos", "atan", "exp", "log", "log10", "sqrt", "abs", "pi", "e",
-        `return (${expr.replace(/\bmath\./g, "").replace(/\^/g, "**")});`
+        "x", "sin", "cos", "tan", "asin", "acos", "atan", "exp", "log", "log10", "sqrt", "abs", "pi", "e", "sen", "ln",
+        `return (${expr.replace(/\bmath\./g, "").replace(/\^/g, "**").replace(/(?<![A-Za-z\d.])(\d+(?:\.\d+)?)\s*(?=[A-Za-z(])/g, "$1*")});`
     );
-    return Number(f(x, sin, cos, tan, asin, acos, atan, exp, log, log10, sqrt, abs, pi, e));
+    return Number(f(x, sin, cos, tan, asin, acos, atan, exp, log, log10, sqrt, abs, pi, e, sin, log));
 }
 
 function graficarSimpson38(data, expr = "") {
@@ -161,10 +161,10 @@ export function simpson_3_8_init() {
         filas.forEach((fila, index) => {
             const btnEliminar = fila.querySelector(".btn-eliminar-fila");
             if (btnEliminar) {
-                btnEliminar.style.display =
+                btnEliminar.style.visibility =
                     filas.length > MIN_PUNTOS_S38 && index >= MIN_PUNTOS_S38
-                        ? "inline-block"
-                        : "none";
+                        ? "visible"
+                        : "hidden";
             }
         });
     }
@@ -359,7 +359,7 @@ export function simpson_3_8_init() {
 
         const respuesta = await conectApi(JSON.stringify(payload), "simpson_3_8");
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
 

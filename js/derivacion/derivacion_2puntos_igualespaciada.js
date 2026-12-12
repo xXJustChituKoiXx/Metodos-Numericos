@@ -9,7 +9,7 @@ import {
     createChartCanvas
 } from "../factories.js";
 import { mostrarError, formatearNumero, renderizarGrafica } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 export function derivacion_2puntos_igualespaciada_init() {
     const article = document.querySelector("article");
@@ -42,7 +42,7 @@ export function derivacion_2puntos_igualespaciada_init() {
         const filas = contenedorPuntos.querySelectorAll(".fila-punto");
         filas.forEach((fila, index) => {
             const btnEliminar = fila.querySelector(".btn-eliminar-fila");
-            btnEliminar.style.display = filas.length > 2 && index >= 2 ? "inline-block" : "none";
+            btnEliminar.style.visibility = filas.length > 2 && index >= 2 ? "visible" : "hidden";
         });
     }
 
@@ -163,7 +163,7 @@ export function derivacion_2puntos_igualespaciada_init() {
 
         const respuesta = await conectApi(JSON.stringify(payload), "derivacion_2puntos_igualespaciada");
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
 

@@ -12,7 +12,7 @@ import {
     renderizarGraficaMultiplesPolinomios
 } from "../factories.js";
 import { mostrarError, formatearNumero, evaluarPolinomio, renderizarGrafica } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 function crearTextoConSubindice(base, subindice, sufijo = "") {
     const span = createSpan("", "", base);
@@ -53,9 +53,9 @@ export function splines_init() {
             const btnEliminar = fila.querySelector(".btn-eliminar-fila");
             if (btnEliminar) {
                 if (filas.length > 2 && index >= 2) {
-                    btnEliminar.style.display = "inline-block";
+                    btnEliminar.style.visibility = "visible";
                 } else {
-                    btnEliminar.style.display = "none";
+                    btnEliminar.style.visibility = "hidden";
                 }
             }
         });
@@ -190,7 +190,7 @@ export function splines_init() {
 
         const respuesta = await conectApi(body, "splines");
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
 
@@ -213,7 +213,8 @@ function renderizarGraficaSplines(idCanvas, tramos, puntosOriginales, puntoEvalu
         ];
     });
 
-    renderizarGraficaMultiplesPolinomios(idCanvas, listaPolinomios, listaIntervalos);
+    // Mismos nombres que la tabla: S0, S1, S2... (antes decia Polinomio 1, 2, 3)
+    renderizarGraficaMultiplesPolinomios(idCanvas, listaPolinomios, listaIntervalos, listaPolinomios.map((_, i) => `S${i}(x)`));
 
     const canvas = document.getElementById(idCanvas);
     if (!canvas || !(window[idCanvas + "Instance"] instanceof Chart)) return;
@@ -312,6 +313,11 @@ export function splines_result(data, puntosIngresados = []) {
                 `Evaluación (Tramo ${data.evaluacion.tramo}) -> S(${formatearNumero(data.evaluacion.x)}) = ${formatearNumero(data.evaluacion.y)}`
             )
         );
+        if (data.evaluacion.advertencia) {
+            cardInfo.appendChild(
+                createSpan("advertencia-splines", "error-message", data.evaluacion.advertencia)
+            );
+        }
     }
     resultDiv.appendChild(cardInfo);
 

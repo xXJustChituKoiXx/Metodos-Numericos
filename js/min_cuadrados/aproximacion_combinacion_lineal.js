@@ -9,7 +9,7 @@ import {
     createChartCanvas
 } from "../factories.js";
 import { mostrarError, formatearNumero, renderizarGrafica } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 export function aproximacion_combinacion_lineal_init() {
     const article = document.querySelector("article");
@@ -31,7 +31,7 @@ export function aproximacion_combinacion_lineal_init() {
         const filas = contenedorFunciones.querySelectorAll(".fila-punto");
         filas.forEach((fila, index) => {
             fila.querySelector("input").placeholder = `z${index}(x)   Ej: ${["x", "e^(x/2)", "sin(x)", "x^3*cos(x/3)"][index % 4]}`;
-            fila.querySelector(".btn-eliminar-fila").style.display = filas.length > 1 ? "inline-block" : "none";
+            fila.querySelector(".btn-eliminar-fila").style.visibility = filas.length > 1 ? "visible" : "hidden";
         });
     }
 
@@ -69,7 +69,7 @@ export function aproximacion_combinacion_lineal_init() {
     function actualizarBotonesEliminar() {
         const filas = contenedorPuntos.querySelectorAll(".fila-punto");
         filas.forEach((fila, index) => {
-            fila.querySelector(".btn-eliminar-fila").style.display = filas.length > 2 && index >= 2 ? "inline-block" : "none";
+            fila.querySelector(".btn-eliminar-fila").style.visibility = filas.length > 2 && index >= 2 ? "visible" : "hidden";
         });
     }
 
@@ -168,7 +168,7 @@ export function aproximacion_combinacion_lineal_init() {
             "aproximacion_combinacion_lineal"
         );
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
 

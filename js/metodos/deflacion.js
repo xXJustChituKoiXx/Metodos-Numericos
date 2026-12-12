@@ -9,7 +9,7 @@ import {
 } from "../factories.js";
 
 import { mostrarError, formatearNumero } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 export function deflacion_init() {
     const article = document.querySelector("article");
@@ -228,7 +228,7 @@ export function deflacion_init() {
         if (!respuesta) {
             mostrarError(
                 errorMensaje,
-                "No se pudo conectar con el servidor."
+                mensajeErrorApi()
             );
             return;
         }

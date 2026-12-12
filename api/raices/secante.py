@@ -30,8 +30,8 @@ def Secante(funcion: str, a: float, b: float,
         f = construir_funcion(funcion)
         f(float(a))
         f(float(b))
-    except Exception:
-        resultado["mensaje"] = ("La funcion no es valida. Usa 'x' como variable ")
+    except Exception as e:
+        resultado["mensaje"] = f"La funcion no es valida: {e}"
         return resultado
 
     # --- validaciones de los puntos iniciales ---

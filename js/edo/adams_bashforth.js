@@ -14,7 +14,7 @@ import {
     formatearNumero,
     renderizarGrafica
 } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 function graficarTrayectoriaAb(data, exprFunc) {
     const puntos = Array.isArray(data.puntos)
@@ -184,7 +184,7 @@ export function adams_bashforth_init() {
 
         const respuesta = await conectApi(JSON.stringify(payload), "adams_bashforth");
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
 

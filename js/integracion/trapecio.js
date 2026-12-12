@@ -3,7 +3,7 @@ import {
     createDiv, createSpan, createGenericTable
 } from "../factories.js";
 import { mostrarError, formatearNumero } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 export function trapecio_init() {
     const article = document.querySelector("article");
@@ -62,7 +62,7 @@ export function trapecio_init() {
         });
         const respuesta = await conectApi(body, "trapecio");
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
         trapecio_result(respuesta);

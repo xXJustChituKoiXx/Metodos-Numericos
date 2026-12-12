@@ -1,4 +1,4 @@
-from auxiliares import construir_edo, paso_rk4, preparar_malla_edo
+from auxiliares import construir_edo, verificar_finito, paso_rk4, preparar_malla_edo
 
 
 def _adams_moulton(data) -> dict:
@@ -16,6 +16,7 @@ def _adams_moulton(data) -> dict:
     if n_pasos >= 1:
         h0 = xs[1] - xs[0]
         y1 = paso_rk4(f, xs[0], ys[0], h0)
+        verificar_finito(y1, xs[1])
         ys.append(y1)
         fs.append(f(xs[1], y1))
         tabla.append([1, xs[1], y1, None, h0, "Arranque RK4"])
@@ -29,6 +30,7 @@ def _adams_moulton(data) -> dict:
         # Corrector AM2 (orden 3): y_{i+1} = y_i + (h/12) * [5 f(x_{i+1}, y_{i+1}^*) + 8 f(x_i, y_i) - f(x_{i-1}, y_{i-1})]
         y_corr = ys[i] + (h_paso / 12.0) * (5.0 * f_pred + 8.0 * fs[i] - fs[i - 1])
 
+        verificar_finito(y_corr, xs[i + 1])
         ys.append(y_corr)
         fs.append(f(xs[i + 1], y_corr))
         tabla.append([i + 1, xs[i + 1], y_corr, y_pred, h_paso, "AB2 + AM2"])

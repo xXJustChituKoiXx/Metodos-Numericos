@@ -1,7 +1,13 @@
+# Profundidad minima antes de aceptar un subintervalo. Sin esto, funciones
+# como sin(4*pi*x)^2 en [0, 1] valen 0 en los 5 primeros nodos, el metodo
+# creia que el error era 0 y devolvia 0 (lo correcto es 0.5).
+PROFUNDIDAD_MINIMA = 3
+
 from auxiliares import (
     construir_funcion,
     simpson_1_3_panel,
     validar_intervalo_y_paso,
+    verificar_continua,
 )
 
 
@@ -13,7 +19,8 @@ def _adaptar(f, a: float, b: float, tol: float, profundidad: int, max_prof: int,
     s_2 = s_izq + s_der
     error_est = abs(s_2 - s_1) / 15.0
 
-    if error_est <= tol or profundidad >= max_prof:
+    min_prof = min(PROFUNDIDAD_MINIMA, max_prof)
+    if (error_est <= tol and profundidad >= min_prof) or profundidad >= max_prof:
         contador[0] += 1
         aprox_refinada = s_2 + (s_2 - s_1) / 15.0
         estado = "Aceptado" if error_est <= tol else "Límite prof."
@@ -44,6 +51,7 @@ def _cuadratura_adaptativa(data) -> dict:
 
     a, b, _, _ = validar_intervalo_y_paso(data.a, data.b)
     f = construir_funcion(data.function)
+    verificar_continua(f, a, b)
 
     filas: list = []
     contador = [0]

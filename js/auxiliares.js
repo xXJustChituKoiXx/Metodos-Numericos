@@ -4,6 +4,15 @@ Chart.register(...registerables);
 export function mostrarError(elemento, texto) {
     elemento.textContent = texto;
     elemento.style.display = "block";
+
+    // Si habia resultados de una corrida anterior se quitan: con el error
+    // en pantalla parecian ser de los datos nuevos.
+    const article = elemento.closest("article") || document.querySelector("article");
+    if (article) {
+        article
+            .querySelectorAll('[id^="result-section"], [id^="grafica-section"]')
+            .forEach(seccion => seccion.remove());
+    }
 }
 
 export function formatearNumero(valor) {
@@ -36,6 +45,11 @@ export function formatearNumero(valor) {
 
     if (Math.abs(valor - Math.round(valor)) < 1e-9) {
         return Math.round(valor).toString();
+    }
+
+    // Numeros chicos con cifras significativas (0.000166667 y no 0.000167)
+    if (Math.abs(valor) < 1) {
+        return Number(valor.toPrecision(6)).toString();
     }
 
     return Number(valor.toFixed(6)).toString();

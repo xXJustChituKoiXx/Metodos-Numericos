@@ -10,7 +10,7 @@ import {
     createChartCanvas
 } from "../factories.js";
 import { mostrarError, formatearNumero, evaluarPolinomio, renderizarGrafica } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 export function igualmente_espaciados_init() {
     const article = document.querySelector("article");
@@ -42,9 +42,9 @@ export function igualmente_espaciados_init() {
             const btnEliminar = fila.querySelector(".btn-eliminar-fila");
             if (btnEliminar) {
                 if (filas.length > 2 && index >= 2) {
-                    btnEliminar.style.display = "inline-block";
+                    btnEliminar.style.visibility = "visible";
                 } else {
-                    btnEliminar.style.display = "none";
+                    btnEliminar.style.visibility = "hidden";
                 }
             }
         });
@@ -160,6 +160,12 @@ export function igualmente_espaciados_init() {
             return;
         }
 
+        // Se ordenan por x: si se escribian en desorden (3, 0, 2, 1) el
+        // metodo decia que no estaban igualmente espaciados aunque si lo estan.
+        puntosArray.sort((a, b) => a[0] - b[0]);
+        yVals.length = 0;
+        puntosArray.forEach(p => yVals.push(p[1]));
+
         const x0 = puntosArray[0][0];
         const h = puntosArray[1][0] - puntosArray[0][0];
 
@@ -198,7 +204,7 @@ export function igualmente_espaciados_init() {
 
         const respuesta = await conectApi(body, "igualmente_espaciados");
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
 

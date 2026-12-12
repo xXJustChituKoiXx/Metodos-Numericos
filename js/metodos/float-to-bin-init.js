@@ -8,7 +8,7 @@ import {
     createGenericTable  
 } from "../factories.js";
 import {mostrarError} from "../auxiliares.js";
-import {conectApi} from "../conection.js"
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 
 const article = document.querySelector("article");
@@ -97,6 +97,11 @@ export function float_to_bin_init(){
             article.lastElementChild.remove(); 
         }
 
+        if (!res) {
+            mostrarError(errorMessage, mensajeErrorApi());
+            return;
+        }
+
         reesultados(res); 
     });
 }
@@ -137,6 +142,9 @@ function reesultados(res) {
     );
 
     divResultados.appendChild(titleH2);
+    if (res.mensaje) {
+        divResultados.appendChild(createSpan("mensaje-float", "resultado-texto", res.mensaje));
+    }
     divResultados.appendChild(tabla);
 
     sectionResultados.appendChild(divResultados);

@@ -8,7 +8,7 @@ import {
     createGenericTable
 } from "../factories.js";
 import { mostrarError, formatearNumero } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 function crearCampo(contenedor, id, texto, tipo, placeholder, valor = "") {
     const input = createInput(id, tipo === "number" ? "input-number" : "input-text", tipo, placeholder);
@@ -74,7 +74,7 @@ export function integracion_multiple_init() {
 
         const respuesta = await conectApi(JSON.stringify(payload), "integracion_multiple");
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
 

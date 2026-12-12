@@ -1,22 +1,19 @@
 import cmath
 
 from auxiliares import convertir_complex, crear_funcion_compleja
-def muller_method(data):
 
-    f = crear_funcion_compleja(data.function)
 
-    x0 = data.x0
-    x1 = data.x1
-    x2 = data.x2
-
-    aproximaciones = [x0, x1, x2]
+def muller_core(f, x0, x1, x2, error_max, max_iter):
+    """Metodo de Muller sobre una funcion f(z) compleja. Lo usa tambien Deflacion."""
+    aproximaciones = [convertir_complex(x0), convertir_complex(x1), convertir_complex(x2)]
 
     # i | x0 | x1 | x2 | x | error absoluto
-
     tabla = []
     error_message = ""
+    convergio = False
+    x = None
 
-    for i in range(data.max_iter):
+    for i in range(max_iter):
 
         # obtener delta
         delta = (x0 - x2) * (x1 - x2) * (x0 - x1)
@@ -61,17 +58,41 @@ def muller_method(data):
 
         aproximaciones.append(convertir_complex(x))
 
-        if error_abs <= data.error_max:
+        if error_abs <= error_max:
+            convergio = True
             error_message = f"Se alcanzo la tolerancia de error en la iteracion {i}."
             break
 
         x0 = x1
         x1 = x2
         x2 = x
+    else:
+        error_message = (
+            f"No convergió en {max_iter} iteraciones: el último valor no cumple "
+            "el error máximo. Sube el número de iteraciones o cambia los puntos iniciales."
+        )
 
     return {
-        "raiz": convertir_complex(x),
+        "raiz": convertir_complex(complex(x)) if x is not None else None,
         "tabla": tabla,
         "aproximaciones": aproximaciones,
-        "error_message": error_message
+        "error_message": error_message,
+        "mensaje": error_message,
+        "convergio": convergio,
     }
+
+
+def muller_method(data):
+    try:
+        f = crear_funcion_compleja(data.function)
+        return muller_core(f, data.x0, data.x1, data.x2, data.error_max, data.max_iter)
+    except (ValueError, ZeroDivisionError, OverflowError) as e:
+        mensaje = f"Error: {e}"
+        return {
+            "raiz": None,
+            "tabla": [],
+            "aproximaciones": [],
+            "error_message": mensaje,
+            "mensaje": mensaje,
+            "convergio": False,
+        }

@@ -1,3 +1,5 @@
+from fractions import Fraction
+
 from auxiliares import (
     evaluar_coeficientes,
     generar_puntos_curva,
@@ -8,22 +10,42 @@ GRADO_MAXIMO = 8
 
 
 def _invertir(matriz: list) -> list:
+    """Inversa por Gauss-Jordan con fracciones exactas.
+
+    Con numeros en punto flotante, las ecuaciones normales se vuelven
+    inestables cuando las x son grandes (por ejemplo anos: 2020, 2021...),
+    y el resultado salia muy lejos del real. Con Fraction no se pierde
+    ningun digito; al final se convierte a float para mostrar.
+    """
     n = len(matriz)
-    aug = [list(map(float, fila)) + [1.0 if i == j else 0.0 for j in range(n)] for i, fila in enumerate(matriz)]
+    aug = [
+        [Fraction(v) for v in fila] + [Fraction(1 if i == j else 0) for j in range(n)]
+        for i, fila in enumerate(matriz)
+    ]
 
     for c in range(n):
         pivote = max(range(c, n), key=lambda r: abs(aug[r][c]))
-        if abs(aug[pivote][c]) < 1e-12:
+        if aug[pivote][c] == 0:
             raise ValueError("La matriz del sistema es singular: revise los puntos o reduzca el grado.")
         aug[c], aug[pivote] = aug[pivote], aug[c]
 
-        aug[c] = [v / aug[c][c] for v in aug[c]]
+        p = aug[c][c]
+        aug[c] = [v / p for v in aug[c]]
         for r in range(n):
-            if r != c:
+            if r != c and aug[r][c] != 0:
                 factor = aug[r][c]
                 aug[r] = [a - factor * b for a, b in zip(aug[r], aug[c])]
 
     return [fila[n:] for fila in aug]
+
+
+def _evaluar_exacto(coeficientes: list, x: float) -> float:
+    """Horner con fracciones (los coeficientes de mayor a menor)."""
+    xf = Fraction(x)
+    y = Fraction(0)
+    for c in coeficientes:
+        y = y * xf + c
+    return float(y)
 
 
 def _aproximacion_polinomica(data) -> dict:
@@ -52,23 +74,30 @@ def _aproximacion_polinomica(data) -> dict:
 
     sumatoria = [sum(fila[c] for fila in sumas_tabla) for c in range(1, len(encabezados))]
 
-    S = [float(m)] + [sum(x ** p for x in xs) for p in range(1, 2 * grado + 1)]
-    T = [sum(x ** p * y for x, y in zip(xs, ys)) for p in range(0, grado + 1)]
+    xs_f = [Fraction(x) for x in xs]
+    ys_f = [Fraction(y) for y in ys]
+    S = [Fraction(m)] + [sum(x ** p for x in xs_f) for p in range(1, 2 * grado + 1)]
+    T = [sum(x ** p * y for x, y in zip(xs_f, ys_f)) for p in range(0, grado + 1)]
 
-    matriz = [[S[i + j] for j in range(k)] + [T[i]] for i in range(k)]
-    inversa = _invertir([fila[:k] for fila in matriz])
+    matriz_exacta = [[S[i + j] for j in range(k)] for i in range(k)]
+    inversa_exacta = _invertir(matriz_exacta)
 
-    a = [sum(inversa[i][j] * T[j] for j in range(k)) for i in range(k)]
-    coeficientes = list(reversed(a))  
+    a_exacta = [sum(inversa_exacta[i][j] * T[j] for j in range(k)) for i in range(k)]
+    coef_exactos = list(reversed(a_exacta))
 
-    y_aprox = [evaluar_coeficientes(coeficientes, x) for x in xs]
+    matriz = [[float(S[i + j]) for j in range(k)] + [float(T[i])] for i in range(k)]
+    inversa = [[float(v) for v in fila] for fila in inversa_exacta]
+    a = [float(v) for v in a_exacta]
+    coeficientes = [float(v) for v in coef_exactos]
+
+    y_aprox = [_evaluar_exacto(coef_exactos, x) for x in xs]
     errores = [y - ya for y, ya in zip(ys, y_aprox)]
     sse = sum(e * e for e in errores)
 
     tabla = [[i + 1, xs[i], ys[i], y_aprox[i], errores[i], errores[i] ** 2] for i in range(m)]
 
     x_eval = float(data.x_evaluar) if data.x_evaluar is not None else None
-    y_eval = evaluar_coeficientes(coeficientes, x_eval) if x_eval is not None else None
+    y_eval = _evaluar_exacto(coef_exactos, x_eval) if x_eval is not None else None
 
     return {
         "grado": grado,
@@ -81,7 +110,7 @@ def _aproximacion_polinomica(data) -> dict:
         "inversa": inversa,
         "a": a,
         "coeficientes": coeficientes,
-        "curva": generar_puntos_curva(coeficientes, xs),
+        "curva": generar_puntos_curva(lambda x: _evaluar_exacto(coef_exactos, x), xs),
         "x_evaluar": x_eval,
         "y_evaluar": y_eval,
         "resultado": y_eval if y_eval is not None else coeficientes,
