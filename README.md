@@ -40,11 +40,11 @@ python -m uvicorn app:app --reload
 | Neville | ISIS | ✅ | Terminado |
 | Diferencias divididas | RICARDO | ✅ | Terminado |
 | Igualmente espaciados | ISIS | ✅ | Terminado |
-| Hermite | FERNANDO | ✅ | |
+| Hermite | FERNANDO | ✅ | Terminado |
 | Splines cúbicos | RICARDO | ✅ | Terminado |
 
 ## Derivación
-
+Terminado
 | Método | Responsable | Estado | Notas |     
 |---|:---:|:---:|---|
 | Fórmula de 2 puntos (hacer serie de Taylor también) | ISIS | ✅ | Terminado |
@@ -80,10 +80,10 @@ python -m uvicorn app:app --reload
 | Método | Responsable | Estado | Notas |
 |---|:---:|:---:|---|
 | Aproximacion Lineal | Isis | ❗ |  |
-| Aproximacion Polinomica | Fernando | ❗ |  |
+| Aproximacion Polinomica | Fernando | ✅ | Terminado |
 | Aproximacion Exponencial | Isis | ❗ |  |
 | Aproximacion Polinomica de funciones por minimos cuadrados | Ricardo | ✅ | Terminado |
-| Aproximacion Combinación Lineal | Fernando | ❗ |  |
+| Aproximacion Combinación Lineal | Fernando | ✅ | Terminado |
 ## Programas para testear
 
 - Postman

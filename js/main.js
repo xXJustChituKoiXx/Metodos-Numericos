@@ -32,6 +32,7 @@ import { runge_kutta_2_init } from "./edo/runge_kutta_2.js";
 import { adams_moulton_init } from "./edo/adams_moulton.js";
 import { adams_bashforth_init } from "./edo/adams_bashforth.js";
 import { min_cuadrados_init } from "./min_cuadrados/min_cuadrados_polinomico.js";
+import { aproximacion_polinomica_init } from "./min_cuadrados/aproximacion_polinomica.js";
 const aside = document.querySelector("aside");
 const article = document.querySelector("article");
 
@@ -291,6 +292,7 @@ parc5Button.addEventListener("click", () => {
 
     const menuMethods = [
         {"text": "Aproximacion Polinomica de funciones por minimos cuadrados"},
+        {"text": "Aproximacion Polinomica"},
     ];
 
     const menuButtons = createMenuButton("div", "menu-metodos", "menu-metodos", "methods-parc1-btn", menuMethods);
@@ -299,6 +301,11 @@ parc5Button.addEventListener("click", () => {
     buttons[0].addEventListener("click", () => {
         article.innerHTML = "";
         min_cuadrados_init();
+    });
+
+    buttons[1].addEventListener("click", () => {
+        article.innerHTML = "";
+        aproximacion_polinomica_init();
     });
 
     aside.appendChild(menuButtons);
