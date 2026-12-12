@@ -33,6 +33,7 @@ import { adams_moulton_init } from "./edo/adams_moulton.js";
 import { adams_bashforth_init } from "./edo/adams_bashforth.js";
 import { min_cuadrados_init } from "./min_cuadrados/min_cuadrados_polinomico.js";
 import { aproximacion_polinomica_init } from "./min_cuadrados/aproximacion_polinomica.js";
+import { aproximacion_combinacion_lineal_init } from "./min_cuadrados/aproximacion_combinacion_lineal.js";
 const aside = document.querySelector("aside");
 const article = document.querySelector("article");
 
@@ -293,6 +294,7 @@ parc5Button.addEventListener("click", () => {
     const menuMethods = [
         {"text": "Aproximacion Polinomica de funciones por minimos cuadrados"},
         {"text": "Aproximacion Polinomica"},
+        {"text": "Aproximacion Combinacion Lineal"},
     ];
 
     const menuButtons = createMenuButton("div", "menu-metodos", "menu-metodos", "methods-parc1-btn", menuMethods);
@@ -306,6 +308,11 @@ parc5Button.addEventListener("click", () => {
     buttons[1].addEventListener("click", () => {
         article.innerHTML = "";
         aproximacion_polinomica_init();
+    });
+
+    buttons[2].addEventListener("click", () => {
+        article.innerHTML = "";
+        aproximacion_combinacion_lineal_init();
     });
 
     aside.appendChild(menuButtons);

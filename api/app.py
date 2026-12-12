@@ -5,6 +5,8 @@ from min_cuadrados.aprox_polinomica import ctr_aprox_polinomica_min_cuadrados
 from modelos import MinCuadradosPolinomicoModel
 from min_cuadrados.aproximacion_polinomica import ctr_aproximacion_polinomica
 from modelos import AproximacionPolinomicaModel
+from min_cuadrados.aproximacion_combinacion_lineal import ctr_aproximacion_combinacion_lineal
+from modelos import AproximacionCombinacionLinealModel
 from derivacion.derivacion5_puntos import ctr_derivacion_5_puntos
 from modelos import Derivacion5PuntosModel
 from edo.adams_moulton import ctr_adams_moulton
@@ -210,6 +212,10 @@ def calcular_adams_moulton(data: AdamsMoultonModel):
 @app.post("/derivacion_5_puntos")
 def calcular_derivacion_5_puntos(data: Derivacion5PuntosModel):
     return ctr_derivacion_5_puntos(data)
+
+@app.post("/aproximacion_combinacion_lineal")
+def calcular_aproximacion_combinacion_lineal(data: AproximacionCombinacionLinealModel):
+    return ctr_aproximacion_combinacion_lineal(data)
 
 @app.post("/aproximacion_polinomica")
 def calcular_aproximacion_polinomica(data: AproximacionPolinomicaModel):

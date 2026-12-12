@@ -226,6 +226,12 @@ class Derivacion5PuntosModel(BaseModel):
     h: Optional[float] = None
 
 
+class AproximacionCombinacionLinealModel(BaseModel):
+    puntos: Union[str, List[List[float]]]
+    funciones: List[str]
+    x_evaluar: Optional[float] = None
+
+
 class AproximacionPolinomicaModel(BaseModel):
     puntos: Union[str, List[List[float]]]
     grado: int = 3
