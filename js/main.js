@@ -17,7 +17,7 @@ import { derivacion_2puntos_igualespaciada_init } from "./derivacion/derivacion_
 import { trapecio_init } from "./integracion/trapecio.js";
 import { gaussiana_init } from "./integracion/gaussiana.js";
 import { diferencias_divididas_init } from "./interpolacion/dif_divididas.js";
-import { splines_init } from "./interpolacion/splines_cubicos.js"
+import { splines_init } from "./interpolacion/splines_cubicos.js";
 import { hermite_init } from "./interpolacion/hermite.js";
 import { derivacion_3puntos_init } from "./derivacion/derivacion_3_puntos.js";
 import { derivacion_5puntos_init } from "./derivacion/derivacion_5_puntos.js";
@@ -34,6 +34,12 @@ import { adams_bashforth_init } from "./edo/adams_bashforth.js";
 import { min_cuadrados_init } from "./min_cuadrados/min_cuadrados_polinomico.js";
 import { aproximacion_polinomica_init } from "./min_cuadrados/aproximacion_polinomica.js";
 import { aproximacion_combinacion_lineal_init } from "./min_cuadrados/aproximacion_combinacion_lineal.js";
+import { taylor_orden_n_init } from "./edo/taylor_orden_n.js";
+import { runge_kutta_3_init } from "./edo/runge_kutta_3.js";
+import { runge_kutta_fehlberg_init } from "./edo/runge_kutta_fehlberg.js";
+import { aproximacion_lineal_init } from "./min_cuadrados/aproximacion_lineal.js";
+import { aproximacion_exponencial_init } from "./min_cuadrados/aproximacion_exponencial.js";
+
 const aside = document.querySelector("aside");
 const article = document.querySelector("article");
 
@@ -252,7 +258,10 @@ parc4Button.addEventListener("click", () => {
         {"text": "Runge-Kutta 4"},
         {"text": "Adams-Moulton"},
         {"text": "Runge-Kutta 2"},
-        {"text": "Adams-Bashforth"}
+        {"text": "Adams-Bashforth"},
+        {"text": "Taylor de Orden n"},            
+        {"text": "Runge-Kutta 3"},               
+        {"text": "Runge-Kutta Fehlberg"} 
     ];
 
     const menuButtons = createMenuButton("div", "menu-metodos", "menu-metodos", "methods-parc1-btn", menuMethods);
@@ -283,6 +292,21 @@ parc4Button.addEventListener("click", () => {
         adams_bashforth_init();
     });
 
+    buttons[5].addEventListener("click", () => {
+        article.innerHTML = "";
+        taylor_orden_n_init();
+    });
+
+    buttons[6].addEventListener("click", () => {
+        article.innerHTML = "";
+        runge_kutta_3_init();
+    });
+
+    buttons[7].addEventListener("click", () => {
+        article.innerHTML = "";
+        runge_kutta_fehlberg_init();
+    });
+
     aside.appendChild(menuButtons);
 });
 
@@ -295,6 +319,8 @@ parc5Button.addEventListener("click", () => {
         {"text": "Aproximacion Polinomica de funciones por minimos cuadrados"},
         {"text": "Aproximacion Polinomica"},
         {"text": "Aproximacion Combinacion Lineal"},
+        {"text": "Aproximacion Lineal"},        
+        {"text": "Aproximacion Exponencial"}      
     ];
 
     const menuButtons = createMenuButton("div", "menu-metodos", "menu-metodos", "methods-parc1-btn", menuMethods);
@@ -313,6 +339,16 @@ parc5Button.addEventListener("click", () => {
     buttons[2].addEventListener("click", () => {
         article.innerHTML = "";
         aproximacion_combinacion_lineal_init();
+    });
+
+    buttons[3].addEventListener("click", () => {
+        article.innerHTML = "";
+        aproximacion_lineal_init();
+    });
+
+    buttons[4].addEventListener("click", () => {
+        article.innerHTML = "";
+        aproximacion_exponencial_init();
     });
 
     aside.appendChild(menuButtons);

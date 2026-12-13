@@ -68,20 +68,20 @@ Terminado
 | Método | Responsable | Estado | Notas |
 |---|:---:|:---:|---|
 | Euler | Ricardo | ✅ | Terminado |
-| Taylor de Orden n| Isis | ❗ |  |
+| Taylor de Orden n| Isis | ✅ | Terminado |
 | Runge Kutta 2 | Fernando | ✅ | Terminado |
-| Runge Kutta 3 | Isis | ❗ |  |
+| Runge Kutta 3 | Isis | ✅ | Terminado |
 | Runge Kutta 4 | Ricardo | ✅ | Terminado |
-| Runge Kutta Fehlberg | Isis | ❗ |  |
+| Runge Kutta Fehlberg | Isis | ✅ | Terminado |
 | Adamds - Bashforth | Fernando | ✅ | Terminado |
 | Adams - Moulton | Ricardo | ✅ | Terminado |
 
 ## Regrecion lineal
 | Método | Responsable | Estado | Notas |
 |---|:---:|:---:|---|
-| Aproximacion Lineal | Isis | ❗ |  |
+| Aproximacion Lineal | Isis | ✅ | Terminado |
 | Aproximacion Polinomica | Fernando | ✅ | Terminado |
-| Aproximacion Exponencial | Isis | ❗ |  |
+| Aproximacion Exponencial | Isis | ✅ | Terminado |
 | Aproximacion Polinomica de funciones por minimos cuadrados | Ricardo | ✅ | Terminado |
 | Aproximacion Combinación Lineal | Fernando | ✅ | Terminado |
 ## Programas para testear

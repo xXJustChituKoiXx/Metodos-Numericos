@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import Union, List, Optional, Any
+from typing import Union, List, Optional, Any, Callable
 
 
 class FloatNumberModel(BaseModel):
@@ -242,3 +242,38 @@ class MinCuadradosPolinomicoModel(BaseModel):
     puntos: Union[str, List[List[float]]]
     grado: int = 2
     x_evaluar: Optional[float] = None
+
+class AproximacionLinealModel(BaseModel):
+    puntos: Union[str, List[List[float]]]
+    x_evaluar: Optional[float] = None
+
+class AproximacionExponencialModel(BaseModel):
+    puntos: Union[str, List[List[float]]]
+    x_evaluar: Optional[float] = None
+
+class TaylorOrdenNModel(BaseModel):
+    function: str
+    x0: float
+    y0: float
+    xf: float
+    h: Optional[float] = None
+    n: Optional[int] = None
+    orden: int = 2                    
+
+
+class RungeKutta3Model(BaseModel):
+    function: str
+    x0: float
+    y0: float
+    xf: float
+    h: Optional[float] = None
+    n: Optional[int] = None
+
+
+class RungeKuttaFehlbergModel(BaseModel):
+    function: str
+    x0: float
+    y0: float
+    xf: float
+    h_inicial: Optional[float] = None
+    tol: Optional[float] = 1e-6
