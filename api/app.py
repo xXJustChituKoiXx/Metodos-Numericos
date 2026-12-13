@@ -29,6 +29,14 @@ from interpolacion.lagrange import lagrange_method
 from interpolacion.neville import ctr_neville
 from interpolacion.splines_cubicos import ctr_splines
 from interpolacion.hermite import ctr_hermite
+from min_cuadrados.aproximacion_lineal import ctr_aproximacion_lineal
+from min_cuadrados.aproximacion_exponencial import ctr_aproximacion_exponencial
+from modelos import AproximacionLinealModel, AproximacionExponencialModel
+from edo.taylor_orden_n import ctr_taylor_orden_n
+from edo.runge_kutta_3 import ctr_runge_kutta_3
+from edo.runge_kutta_fehlberg import ctr_runge_kutta_fehlberg
+from modelos import TaylorOrdenNModel, RungeKutta3Model, RungeKuttaFehlbergModel
+
 from modelos import (
     BisexionModel,
     DeflacionModel,
@@ -60,6 +68,11 @@ from modelos import (
     RK2Model,
     AdamsMoultonModel,
     AdamsBashforthModel,
+    AproximacionLinealModel,
+    AproximacionExponencialModel,
+    TaylorOrdenNModel,
+    RungeKutta3Model,
+    RungeKuttaFehlbergModel
 )
 from raices.bisexion import biseccion
 from raices.deflacion import ctr_deflacion
@@ -224,3 +237,25 @@ def calcular_aproximacion_polinomica(data: AproximacionPolinomicaModel):
 @app.post("/min_cuadrados_polinomico")
 def calcular_min_cuadrados_polinomico(data: MinCuadradosPolinomicoModel):
     return ctr_aprox_polinomica_min_cuadrados(data)
+
+@app.post("/min_cuadrados/aproximacion_lineal")
+def aproximacion_lineal(data: AproximacionLinealModel):
+    return ctr_aproximacion_lineal(data)
+
+@app.post("/min_cuadrados/aproximacion_exponencial")
+def aproximacion_exponencial(data: AproximacionExponencialModel):
+    return ctr_aproximacion_exponencial(data)
+
+@app.post("/ecuaciones_diferenciales/taylor_orden_n")
+def taylor_orden_n(data: TaylorOrdenNModel):
+    return ctr_taylor_orden_n(data)
+
+
+@app.post("/ecuaciones_diferenciales/runge_kutta_3")
+def runge_kutta_3(data: RungeKutta3Model):
+    return ctr_runge_kutta_3(data)
+
+
+@app.post("/ecuaciones_diferenciales/runge_kutta_fehlberg")
+def runge_kutta_fehlberg(data: RungeKuttaFehlbergModel):
+    return ctr_runge_kutta_fehlberg(data)
