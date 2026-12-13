@@ -35,6 +35,12 @@ def _buscar_inicio(f):
 def Steffensen(f, p0, MAX_iter, MAX_err):
     tabla = []
     resultado = {"raiz": None, "tabla": tabla, "convergio": False, "mensaje": ""}
+    if MAX_err <= 0:
+        resultado["mensaje"] = "El error máximo debe ser mayor a cero."
+        return resultado
+    if MAX_iter < 1:
+        resultado["mensaje"] = "Las iteraciones deben ser al menos 1."
+        return resultado
 
     for i in range(1, MAX_iter + 1):
         fp0 = f(p0)

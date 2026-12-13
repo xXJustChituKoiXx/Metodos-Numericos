@@ -61,12 +61,21 @@ def float_to_bin(data):
         mantisa = "0" * tam_mantisa
         mensaje = "Infinito."
     else:
-        valor = abs(Fraction(decimal))
-        if valor == 0:
+        if decimal == 0:
             exponente_bin = "0" * tam_exponente
             mantisa = "0" * tam_mantisa
             mensaje = "Cero con signo negativo." if signo else ""
+        elif decimal.adjusted() > 400:
+            # Evita construir Fraction(10^N) gigantes antes de detectar desbordamiento.
+            exponente_bin = "1" * tam_exponente
+            mantisa = "0" * tam_mantisa
+            mensaje = f"El numero no cabe en {data.bits} bits: se representa como infinito."
+        elif decimal.adjusted() < -400:
+            exponente_bin = "0" * tam_exponente
+            mantisa = "0" * tam_mantisa
+            mensaje = "Numero subnormal (muy cercano a cero)."
         else:
+            valor = abs(Fraction(decimal))
             # exponente e tal que 2^e <= valor < 2^(e+1)
             e = valor.numerator.bit_length() - valor.denominator.bit_length()
             if Fraction(2) ** e > valor:

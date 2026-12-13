@@ -1,19 +1,32 @@
-import sympy as sp
+from auxiliares import construir_edo, verificar_finito
 
 
-def ctr_runge_kutta_fehlberg(data) -> dict:
-    x_sym, y_sym = sp.symbols("x y")
-    f = sp.lambdify((x_sym, y_sym), sp.sympify(data.function), modules="numpy")
+def _runge_kutta_fehlberg(data) -> dict:
+    if not data.function or not data.function.strip():
+        raise ValueError("Debes proporcionar la EDO dy/dx = f(x, y) en 'function'.")
+
+    f = construir_edo(data.function)
 
     x0 = float(data.x0)
     y0 = float(data.y0)
     xf = float(data.xf)
-    tol = float(data.tol) if data.tol is not None else 1e-6
+    if abs(xf - x0) <= 1e-9:
+        raise ValueError("El valor inicial x0 y el final xf deben ser distintos.")
 
-    if data.h_inicial is not None and data.h_inicial != 0:
-        h = float(data.h_inicial)
+    tol = float(data.tol) if data.tol is not None else 1e-6
+    if tol <= 0:
+        raise ValueError("La tolerancia debe ser mayor que 0.")
+
+    direccion = 1.0 if xf > x0 else -1.0
+    if data.h_inicial is not None:
+        h0 = float(data.h_inicial)
+        if abs(h0) <= 1e-12:
+            raise ValueError("El paso 'h_inicial' debe ser distinto de 0.")
+        if (xf - x0) * h0 < 0:
+            raise ValueError("El signo de 'h_inicial' no coincide con la dirección de x0 a xf.")
+        h_abs = abs(h0)
     else:
-        h = (xf - x0) / 100.0
+        h_abs = abs(xf - x0) / 100.0
 
     # Coeficientes RKF45
     c = [0, 1/4, 3/8, 12/13, 1, 1/2]
@@ -35,38 +48,39 @@ def ctr_runge_kutta_fehlberg(data) -> dict:
     tabla = []
     paso = 0
 
-    while x < xf - 1e-12:
-        if x + h > xf:
-            h = xf - x
+    while abs(xf - x) > 1e-12:
+        restante = abs(xf - x)
+        if h_abs > restante:
+            h_abs = restante
+        h = direccion * h_abs
 
         k = []
         for i in range(6):
             yi = y + h * sum(a[i][j] * k[j] for j in range(i))
             xi = x + c[i] * h
-            k.append(float(f(xi, yi)))
+            k.append(f(xi, yi))
 
         y4 = y + h * sum(b4[i] * k[i] for i in range(6))
         y5 = y + h * sum(b5[i] * k[i] for i in range(6))
+        verificar_finito(y5, x + h)
 
         error = abs(y5 - y4)
         tabla.append([paso + 1, x, y, h, error, float(y5)])
 
         if error <= tol:
             x += h
+            if abs(xf - x) <= 1e-12:
+                x = xf
             y = y5
             xs.append(x)
             ys.append(float(y))
 
-        if error == 0:
-            factor = 2.0
-        else:
-            factor = 0.9 * (tol / error) ** 0.2
-        factor = min(max(factor, 0.1), 2.0)
-        h *= factor
+        factor = 2.0 if error == 0 else min(max(0.9 * (tol / error) ** 0.2, 0.1), 2.0)
+        h_abs *= factor
 
         paso += 1
         if paso > 10000:
-            break
+            raise ValueError("Se alcanzó el límite de 10000 pasos sin llegar a xf (la EDO puede divergir o requerir mayor tolerancia).")
 
     return {
         "xf": xf,
@@ -79,3 +93,10 @@ def ctr_runge_kutta_fehlberg(data) -> dict:
         "puntos": [[xs[i], ys[i]] for i in range(len(xs))],
         "mensaje": f"RKF45 completado. Pasos aceptados: {len(xs)-1}.",
     }
+
+
+def ctr_runge_kutta_fehlberg(data) -> dict:
+    try:
+        return _runge_kutta_fehlberg(data)
+    except Exception as e:
+        return {"resultado": None, "tabla": [], "mensaje": f"Error: {e}"}

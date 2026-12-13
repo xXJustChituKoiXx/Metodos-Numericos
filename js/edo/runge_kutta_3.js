@@ -14,7 +14,7 @@ import {
     formatearNumero,
     renderizarGrafica
 } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 function graficarTrayectoriaRk3(data, exprFunc) {
     const puntos = Array.isArray(data.puntos)
@@ -183,7 +183,7 @@ export function runge_kutta_3_init() {
 
         const respuesta = await conectApi(JSON.stringify(payload), "ecuaciones_diferenciales/runge_kutta_3");
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
 
@@ -228,7 +228,7 @@ export function runge_kutta_3_result(data, exprFunc = "") {
     const hYi = createSpan("", "", "y");
     hYi.appendChild(createSubscript("i"));
 
-    const headers = ["Paso", hXi, hYi, "k1", "k2", "k3", "h"];
+    const headers = ["Paso", hXi, hYi, "k1", "k2", "k3", "h", "y nuevo"];
     const tabla = createGenericTable(
         "tabla-rk3",
         "tabla-iteraciones",

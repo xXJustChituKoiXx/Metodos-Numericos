@@ -1,22 +1,17 @@
-from auxiliares import construir_funcion, parse_puntos
+from auxiliares import (
+    construir_funcion,
+    parse_puntos,
+    tiene_puntos,
+    validar_pasos_equiespaciados,
+)
 
 
-def _validar_equiespaciados(puntos: list, tol: float = 1e-7) -> float:
+def _validar_equiespaciados(puntos: list) -> float:
     if len(puntos) < 2:
         raise ValueError("Se requieren al menos 2 puntos.")
 
     pasos = [puntos[i + 1][0] - puntos[i][0] for i in range(len(puntos) - 1)]
-    h = pasos[0]
-
-    for paso in pasos:
-        if abs(paso) < 1e-12:
-            raise ValueError("El paso h debe ser distinto de 0.")
-        if abs(paso - h) > tol:
-            raise ValueError(
-                f"Los puntos no estan igualmente espaciados (h1={h:g}, h2={paso:g})."
-            )
-
-    return sum(pasos) / len(pasos)
+    return validar_pasos_equiespaciados(pasos)
 
 
 def _formulas_en_nodo(puntos: list, i: int, h: float) -> tuple:
@@ -107,7 +102,7 @@ def _resolver_modo_funcion(data) -> dict:
 
 
 def _derivacion_2puntos_igualespaciada(data) -> dict:
-    if data.puntos is not None and str(data.puntos).strip() != "":
+    if tiene_puntos(data.puntos):
         return _resolver_modo_puntos(data)
     if data.function is not None and data.function.strip() != "":
         return _resolver_modo_funcion(data)

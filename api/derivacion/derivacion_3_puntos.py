@@ -2,6 +2,8 @@ from auxiliares import (
     construir_funcion,
     evaluar_coeficientes,
     parse_puntos,
+    tiene_puntos,
+    validar_pasos_equiespaciados,
 )
 from interpolacion.lagrange import Lagrange
 
@@ -13,7 +15,7 @@ def _derivar_coeficientes(coeficientes: list) -> list:
     return [coeficientes[i] * (grado - i) for i in range(grado)]
 
 
-def _validar_equiespaciados(puntos: list, tol: float = 1e-7) -> float:
+def _validar_equiespaciados(puntos: list) -> float:
     if len(puntos) != 3:
         raise ValueError("Se requieren exactamente 3 puntos.")
 
@@ -21,14 +23,7 @@ def _validar_equiespaciados(puntos: list, tol: float = 1e-7) -> float:
     h1 = ordenados[1][0] - ordenados[0][0]
     h2 = ordenados[2][0] - ordenados[1][0]
 
-    if abs(h1) < 1e-12 or abs(h2) < 1e-12:
-        raise ValueError("El paso h debe ser distinto de 0.")
-    if abs(h1 - h2) > tol:
-        raise ValueError(
-            f"Los puntos no estan igualmente espaciados (h1={h1:g}, h2={h2:g})."
-        )
-
-    return (h1 + h2) / 2.0
+    return validar_pasos_equiespaciados([h1, h2])
 
 
 def _resolver_modo_puntos(data) -> dict:
@@ -43,12 +38,16 @@ def _resolver_modo_puntos(data) -> dict:
     x1, y1 = puntos[1]
     x2, y2 = puntos[2]
 
-    d_x0 = evaluar_coeficientes(coeficientes_derivada, x0)
-    d_x1 = evaluar_coeficientes(coeficientes_derivada, x1)
-    d_x2 = evaluar_coeficientes(coeficientes_derivada, x2)
+    # Evaluar sobre u = x - x0 para evitar cancelacion numerica con x grandes.
+    puntos_desplazados = [[xk - x0, yk] for xk, yk in puntos]
+    coef_deriv_u = _derivar_coeficientes(Lagrange(puntos_desplazados)["coeficientes"])
+
+    d_x0 = evaluar_coeficientes(coef_deriv_u, 0.0)
+    d_x1 = evaluar_coeficientes(coef_deriv_u, x1 - x0)
+    d_x2 = evaluar_coeficientes(coef_deriv_u, x2 - x0)
 
     x_eval = float(data.x) if data.x is not None else x1
-    y_eval = evaluar_coeficientes(coeficientes_derivada, x_eval)
+    y_eval = evaluar_coeficientes(coef_deriv_u, x_eval - x0)
 
     tabla = [
         [1, "Progresiva (x0)", x0, y0, d_x0, "(h²/3)·f'''(ξ)"],
@@ -108,7 +107,7 @@ def _resolver_modo_funcion(data) -> dict:
 
 
 def _derivacion_3puntos(data) -> dict:
-    if data.puntos is not None and str(data.puntos).strip() != "":
+    if tiene_puntos(data.puntos):
         return _resolver_modo_puntos(data)
     if data.function is not None and data.function.strip() != "":
         return _resolver_modo_funcion(data)

@@ -163,7 +163,9 @@ def spline_cubico_natural(puntos, x_evaluar=None) -> dict:
     if x_evaluar is not None:
         x_val = float(x_evaluar)
         idx_tramo = _seleccionar_tramo(xs, x_val)
-        y_val = evaluar_coeficientes(coeficientes_tramos[idx_tramo], x_val)
+        loc = polinomios[idx_tramo]["forma_local"]
+        dx = x_val - loc["x_i"]
+        y_val = loc["a"] + dx * (loc["b"] + dx * (loc["c"] + dx * loc["d"]))
         evaluacion = {
             "x": x_val,
             "y": y_val,

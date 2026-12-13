@@ -4,11 +4,13 @@ from auxiliares import (
     generar_nodos_equiespaciados,
     parse_puntos,
     simpson_3_8_panel,
+    tiene_puntos,
     validar_intervalo_y_paso,
+    validar_pasos_equiespaciados,
 )
 
 
-def _validar_nodos_simpson_3_8(puntos: list, tol: float = 1e-7) -> tuple[list[float], list[float], float]:
+def _validar_nodos_simpson_3_8(puntos: list) -> tuple[list[float], list[float], float]:
     ordenados = sorted(puntos, key=lambda p: p[0])
     n_pts = len(ordenados)
     n_sub = n_pts - 1
@@ -22,12 +24,7 @@ def _validar_nodos_simpson_3_8(puntos: list, tol: float = 1e-7) -> tuple[list[fl
     ys = [p[1] for p in ordenados]
     hs = [xs[i + 1] - xs[i] for i in range(n_sub)]
 
-    if any(abs(h) < 1e-12 for h in hs):
-        raise ValueError("El paso h debe ser distinto de 0.")
-
-    h_prom = sum(hs) / len(hs)
-    if any(abs(h - h_prom) > tol for h in hs):
-        raise ValueError("Los nodos no están igualmente espaciados.")
+    h_prom = validar_pasos_equiespaciados(hs)
 
     return xs, ys, h_prom
 
@@ -131,7 +128,7 @@ def _resolver_modo_funcion(data) -> dict:
 
 
 def _simpson_3_8(data) -> dict:
-    if data.puntos is not None and str(data.puntos).strip() != "":
+    if tiene_puntos(data.puntos):
         return _resolver_modo_puntos(data)
     if data.function is not None and data.function.strip() != "":
         return _resolver_modo_funcion(data)

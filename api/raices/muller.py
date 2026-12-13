@@ -5,6 +5,13 @@ from auxiliares import convertir_complex, crear_funcion_compleja
 
 def muller_core(f, x0, x1, x2, error_max, max_iter):
     """Metodo de Muller sobre una funcion f(z) compleja. Lo usa tambien Deflacion."""
+    if error_max <= 0:
+        msg = "El error máximo debe ser mayor a cero."
+        return {"raiz": None, "tabla": [], "aproximaciones": [], "error_message": msg, "mensaje": msg, "convergio": False}
+    if max_iter < 1:
+        msg = "Las iteraciones deben ser al menos 1."
+        return {"raiz": None, "tabla": [], "aproximaciones": [], "error_message": msg, "mensaje": msg, "convergio": False}
+
     aproximaciones = [convertir_complex(x0), convertir_complex(x1), convertir_complex(x2)]
 
     # i | x0 | x1 | x2 | x | error absoluto

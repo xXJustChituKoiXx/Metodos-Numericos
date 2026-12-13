@@ -61,7 +61,15 @@ class Polinomio:
         return Polinomio(n - 1, b)
 
     def evaluar(self, x):
-        return self.funcion(x)
+        if callable(self.funcion):
+            return self.funcion(x)
+        return self._eval_coef(self.coeficientes, x)
+
+    def _alinear(self, otro):
+        largo = max(len(self.coeficientes), len(otro.coeficientes))
+        a = [0j] * (largo - len(self.coeficientes)) + list(self.coeficientes)
+        b = [0j] * (largo - len(otro.coeficientes)) + list(otro.coeficientes)
+        return a, b
 
     def agregar_raiz(self, raiz, tol=1e-8):
 
@@ -85,14 +93,12 @@ class Polinomio:
     def suma(self, otro):
         a, b = self._alinear(otro)
         coef = [ai + bi for ai, bi in zip(a, b)]
-        return Polinomio(lambda x: self.evaluar(x) + otro.evaluar(x),
-                         len(coef) - 1, coef)
+        return Polinomio(len(coef) - 1, coef, lambda x: self.evaluar(x) + otro.evaluar(x))
 
     def resta(self, otro):
         a, b = self._alinear(otro)
         coef = [ai - bi for ai, bi in zip(a, b)]
-        return Polinomio(lambda x: self.evaluar(x) - otro.evaluar(x),
-                         len(coef) - 1, coef)
+        return Polinomio(len(coef) - 1, coef, lambda x: self.evaluar(x) - otro.evaluar(x))
 
     def multiplicacion(self, otro):
         a, b = self.coeficientes, otro.coeficientes
@@ -100,8 +106,7 @@ class Polinomio:
         for i, ai in enumerate(a):
             for j, bj in enumerate(b):
                 coef[i + j] += ai * bj
-        return Polinomio(lambda x: self.evaluar(x) * otro.evaluar(x),
-                         len(coef) - 1, coef)
+        return Polinomio(len(coef) - 1, coef, lambda x: self.evaluar(x) * otro.evaluar(x))
 
     @staticmethod
     def _eval_coef(coef, x):

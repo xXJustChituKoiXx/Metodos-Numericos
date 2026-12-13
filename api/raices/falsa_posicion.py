@@ -13,6 +13,11 @@ def fake_position_metod(data):
     xn = None
 
     try:
+        if data.error_max <= 0:
+            raise ValueError("El error máximo debe ser mayor a cero.")
+        if data.max_iter < 1:
+            raise ValueError("Las iteraciones deben ser al menos 1.")
+
         f = construir_funcion(data.function)
 
         if (f(x0) * f(x1)) < 0:
@@ -24,7 +29,11 @@ def fake_position_metod(data):
             for i in range(data.max_iter):
                 # Recta secante entre (x0, f(x0)) y (x1, f(x1))
                 f0, f1 = f(x0), f(x1)
-                xn = x1 - f1 * (x1 - x0) / (f1 - f0)
+                denom = f1 - f0
+                if abs(denom) < 1e-15:
+                    error_message = "Error: El denominador f(x1) - f(x0) se hizo cero."
+                    break
+                xn = x1 - f1 * (x1 - x0) / denom
 
                 aproximaciones.append(xn)
 
@@ -58,7 +67,7 @@ def fake_position_metod(data):
         else:
             error_message = "En este intervalo no hay una raiz (f(x0) y f(x1) tienen el mismo signo)"
             xn = None
-    except ValueError as e:
+    except (ValueError, ZeroDivisionError, OverflowError) as e:
         error_message = f"Error: {e}"
 
     return {

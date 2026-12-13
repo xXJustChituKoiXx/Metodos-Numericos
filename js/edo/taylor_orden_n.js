@@ -14,7 +14,7 @@ import {
     formatearNumero,
     renderizarGrafica
 } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 function graficarTrayectoriaTaylor(data, exprFunc) {
     const puntos = Array.isArray(data.t)
@@ -195,7 +195,7 @@ export function taylor_orden_n_init() {
 
         const respuesta = await conectApi(JSON.stringify(payload), "ecuaciones_diferenciales/taylor_orden_n");
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
 

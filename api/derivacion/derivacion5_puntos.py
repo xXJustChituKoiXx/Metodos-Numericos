@@ -2,6 +2,8 @@ from auxiliares import (
     construir_funcion,
     evaluar_coeficientes,
     parse_puntos,
+    tiene_puntos,
+    validar_pasos_equiespaciados,
 )
 from interpolacion.lagrange import Lagrange
 
@@ -13,23 +15,13 @@ def _derivar_coeficientes(coeficientes: list) -> list:
     return [coeficientes[i] * (grado - i) for i in range(grado)]
 
 
-def _validar_equiespaciados_5(puntos: list, tol: float = 1e-7) -> float:
+def _validar_equiespaciados_5(puntos: list) -> float:
     if len(puntos) != 5:
         raise ValueError("Se requieren exactamente 5 puntos.")
 
     ordenados = sorted(puntos, key=lambda p: p[0])
     pasos = [ordenados[i + 1][0] - ordenados[i][0] for i in range(4)]
-    h = pasos[0]
-
-    for paso in pasos:
-        if abs(paso) < 1e-12:
-            raise ValueError("El paso h debe ser distinto de 0.")
-        if abs(paso - h) > tol:
-            raise ValueError(
-                f"Los puntos no estan igualmente espaciados (paso={paso:g}, esperado={h:g})."
-            )
-
-    return sum(pasos) / len(pasos)
+    return validar_pasos_equiespaciados(pasos)
 
 
 def _buscar_indice_nodo(puntos: list, x: float, tol: float = 1e-7) -> int:
@@ -61,11 +53,16 @@ def _resolver_modo_puntos(data) -> dict:
 
     xs = [p[0] for p in puntos]
     ys = [p[1] for p in puntos]
-    derivs_nodos = [evaluar_coeficientes(coeficientes_derivada, xk) for xk in xs]
+
+    # Evaluar sobre u = x - xs[0] para evitar cancelacion numerica con x grandes.
+    x_base = xs[0]
+    puntos_desplazados = [[xk - x_base, yk] for xk, yk in puntos]
+    coef_deriv_u = _derivar_coeficientes(Lagrange(puntos_desplazados)["coeficientes"])
+    derivs_nodos = [evaluar_coeficientes(coef_deriv_u, xk - x_base) for xk in xs]
 
     if data.x is not None:
         x_eval = float(data.x)
-        y_eval = evaluar_coeficientes(coeficientes_derivada, x_eval)
+        y_eval = evaluar_coeficientes(coef_deriv_u, x_eval - x_base)
     else:
         x_eval = xs[2]
         y_eval = derivs_nodos[2]
@@ -124,7 +121,7 @@ def _resolver_modo_funcion(data) -> dict:
 
 
 def _derivacion_5_puntos(data) -> dict:
-    if data.puntos is not None and str(data.puntos).strip() != "":
+    if tiene_puntos(data.puntos):
         return _resolver_modo_puntos(data)
     if data.function is not None and data.function.strip() != "":
         return _resolver_modo_funcion(data)

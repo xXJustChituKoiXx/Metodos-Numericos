@@ -41,11 +41,12 @@ _NOMBRE = re.compile(r"[A-Za-z][A-Za-z0-9]*")
 _CARACTERES_VALIDOS = re.compile(r"^[0-9A-Za-z\s.+\-*/^(),]*$")
 
 
-def parsear_expresion(expresion, variables=("x",), alias=None):
+def parsear_expresion(expresion, variables=("x",), alias=None, real: bool = False):
     """Convierte el texto en una expresion de SymPy, sin ejecutar codigo.
 
     variables : nombres de variables aceptadas (ej. ("x",) o ("x", "y"))
     alias     : nombres extra que equivalen a una variable (ej. {"t": "x"})
+    real      : si True, declara los simbolos como reales (util al derivar abs(x))
     """
     if expresion is None or not str(expresion).strip():
         raise ValueError("Escribe una funcion.")
@@ -60,7 +61,7 @@ def parsear_expresion(expresion, variables=("x",), alias=None):
         raise ValueError(f"La funcion '{texto}' tiene un punto que no es parte de un numero.")
 
     alias = alias or {}
-    simbolos = {v: Symbol(v) for v in variables}
+    simbolos = {v: (Symbol(v, real=True) if real else Symbol(v)) for v in variables}
     permitidos = {**FUNCIONES_PERMITIDAS, **CONSTANTES_PERMITIDAS}
 
     # Pasar a minusculas los nombres conocidos (Sin -> sin, X -> x) y
@@ -181,17 +182,15 @@ def dec_to_bin(num: float, len_int: int) -> str:
     if num == 0.0:
         return "0"
     dec_bin: str = ""
-    bits_faltantes: int = 11 - len_int 
+    bits_faltantes: int = max(0, 11 - len_int)
     for _ in range(bits_faltantes):
         mult_num = num * 2
-        mult_str = str(mult_num)
-        dot_pos = mult_str.find(".")
-        bit_entero = mult_str[:dot_pos]
-        dec_bin = dec_bin + bit_entero
-        num = mult_num - int(bit_entero)
+        bit = int(mult_num)
+        dec_bin += str(bit)
+        num = mult_num - bit
         if num == 0.0:
             break
-    return dec_bin
+    return dec_bin or "0"
 
 def normalizar_bin(int_part: str, dec_part: str) -> dict:
     bin_num: str = f"{int_part}.{dec_part}"
@@ -269,6 +268,29 @@ def evaluar_coeficientes(coeficientes: list, x: float) -> float:
     for c in coeficientes:
         y = y * x + c
     return y
+
+def tiene_puntos(puntos) -> bool:
+    """Devuelve True si 'puntos' contiene datos no vacios (lista o cadena)."""
+    if puntos is None:
+        return False
+    if isinstance(puntos, (list, tuple)):
+        return len(puntos) > 0
+    return str(puntos).strip() not in ("", "[]")
+
+
+def validar_pasos_equiespaciados(hs: list[float], tol_rel: float = 1e-6) -> float:
+    """Valida que los pasos sean distintos de 0 y uniformes usando tolerancia relativa."""
+    if any(abs(h) < 1e-12 for h in hs):
+        raise ValueError("El paso h debe ser distinto de 0.")
+    h_prom = sum(hs) / len(hs)
+    tol = max(tol_rel * abs(h_prom), 1e-15)
+    for h in hs:
+        if abs(h - h_prom) > tol:
+            raise ValueError(
+                f"Los puntos no estan igualmente espaciados (h1={hs[0]:g}, h2={h:g})."
+            )
+    return h_prom
+
 
 def parse_puntos(puntos) -> list:
     if isinstance(puntos, list):
@@ -379,6 +401,8 @@ def preparar_malla_edo(
         n_pasos = int(round(cociente))
         if n_pasos < 1:
             raise ValueError("Se requiere al menos 1 paso.")
+        if n_pasos > 100000:
+            raise ValueError("El número de pasos excede el máximo permitido (100000).")
         if abs(cociente - n_pasos) > 1e-6:
             raise ValueError(
                 f"El paso h={h_val:g} no divide exactamente el intervalo [{x0_val:g}, {xf_val:g}]."
@@ -392,6 +416,8 @@ def preparar_malla_edo(
         n_pasos = int(n)
         if n_pasos < 1:
             raise ValueError("El número de pasos 'n' debe ser al menos 1.")
+        if n_pasos > 100000:
+            raise ValueError("El número de pasos excede el máximo permitido (100000).")
         h_val = (xf_val - x0_val) / n_pasos
         xs = [x0_val + i * h_val for i in range(n_pasos + 1)]
         xs[-1] = xf_val

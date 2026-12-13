@@ -56,11 +56,10 @@ def lagrange_method(data) -> dict:
         puntos = parse_puntos(data.puntos)
         if len(puntos) < 2:
             raise ValueError("Se requieren al menos 2 puntos.")
-        vistas = set()
-        for x, _ in puntos:
-            if x in vistas:
-                raise ValueError(f"La x = {x:g} está repetida. Cada x debe ser única.")
-            vistas.add(x)
+        xs_ord = sorted(x for x, _ in puntos)
+        for i in range(len(xs_ord) - 1):
+            if abs(xs_ord[i + 1] - xs_ord[i]) < 1e-15:
+                raise ValueError(f"La x = {xs_ord[i]:g} está repetida. Cada x debe ser única.")
         return Lagrange(puntos, data.x_evaluar)
     except Exception as e:
         return {"coeficientes": [], "grado": None, "tabla": [], "evaluacion": None, "mensaje": f"Error: {e}"}

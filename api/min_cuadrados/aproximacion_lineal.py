@@ -2,7 +2,7 @@ import numpy as np
 from auxiliares import evaluar_coeficientes, generar_puntos_curva, parse_puntos
 
 
-def ctr_aproximacion_lineal(data) -> dict:
+def _aproximacion_lineal(data) -> dict:
     """
     Ajusta una recta y = m*x + b por mínimos cuadrados.
     """
@@ -13,6 +13,9 @@ def ctr_aproximacion_lineal(data) -> dict:
     puntos = sorted([[float(p[0]), float(p[1])] for p in pares], key=lambda p: p[0])
     xs = [p[0] for p in puntos]
     ys = [p[1] for p in puntos]
+
+    if len(set(xs)) < 2:
+        raise ValueError("Se requieren al menos 2 valores distintos de x para ajustar una recta.")
 
     x_arr = np.array(xs, dtype=float)
     y_arr = np.array(ys, dtype=float)
@@ -55,3 +58,10 @@ def ctr_aproximacion_lineal(data) -> dict:
         "tabla": tabla,
         "mensaje": f"Recta ajustada: y = {expresion}",
     }
+
+
+def ctr_aproximacion_lineal(data) -> dict:
+    try:
+        return _aproximacion_lineal(data)
+    except Exception as e:
+        return {"resultado": None, "tabla": [], "curva": [], "puntos": [], "mensaje": f"Error: {e}"}

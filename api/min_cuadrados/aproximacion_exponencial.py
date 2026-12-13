@@ -1,20 +1,19 @@
+import math
 import numpy as np
-from auxiliares import parse_puntos
+from auxiliares import generar_puntos_curva, parse_puntos
 
 
-def _generar_curva_exponencial(a: float, b: float, xs: list[float], num_muestras: int = 80) -> list[list[float]]:
-    """Genera pares [x, a*exp(b*x)] para la gráfica."""
-    if not xs:
-        return []
-    x_min, x_max = min(xs), max(xs)
-    paso = (x_max - x_min) / (num_muestras - 1) if x_max > x_min else 1.0
-    return [
-        [x_min + i * paso, a * np.exp(b * (x_min + i * paso))]
-        for i in range(num_muestras)
-    ]
+def _exp_segura(a: float, b: float, x: float) -> float:
+    exponente = float(b) * float(x)
+    if exponente > 709.0:
+        raise ValueError(f"La función exponencial se desborda en x = {x:g}.")
+    val = float(a * math.exp(exponente))
+    if not math.isfinite(val):
+        raise ValueError(f"La función exponencial no es finita en x = {x:g}.")
+    return val
 
 
-def ctr_aproximacion_exponencial(data) -> dict:
+def _aproximacion_exponencial(data) -> dict:
     """
     Ajusta una curva y = a * exp(b*x) por mínimos cuadrados
     (transformando a ln(y) = ln(a) + b*x).
@@ -27,6 +26,8 @@ def ctr_aproximacion_exponencial(data) -> dict:
     xs = [p[0] for p in puntos]
     ys = [p[1] for p in puntos]
 
+    if len(set(xs)) < 2:
+        raise ValueError("Se requieren al menos 2 valores distintos de x para ajustar la curva exponencial.")
     if any(y <= 0 for y in ys):
         raise ValueError("Los valores de y deben ser positivos para la regresión exponencial.")
 
@@ -38,9 +39,12 @@ def ctr_aproximacion_exponencial(data) -> dict:
     # Ajuste lineal a (x, ln(y))
     A = np.vstack([x_arr, np.ones(len(x_arr))]).T
     b, ln_a = np.linalg.lstsq(A, ln_y, rcond=None)[0]
-    a = float(np.exp(ln_a))
+    b = float(b)
+    if float(ln_a) > 709.0:
+        raise ValueError("El parámetro 'a' de la curva exponencial se desborda.")
+    a = float(math.exp(float(ln_a)))
 
-    y_pred = a * np.exp(b * x_arr)
+    y_pred = np.array([_exp_segura(a, b, x) for x in xs], dtype=float)
     errores = y_arr - y_pred
     errores_cuad = errores ** 2
 
@@ -53,13 +57,13 @@ def ctr_aproximacion_exponencial(data) -> dict:
     ]
 
     expresion = f"{a:.8g}*exp({b:.8g}*x)"
-    curva = _generar_curva_exponencial(a, b, xs)
+    curva = generar_puntos_curva(lambda x: _exp_segura(a, b, x), xs)
 
     x_eval = float(data.x_evaluar) if getattr(data, "x_evaluar", None) is not None else None
-    y_eval = a * np.exp(b * x_eval) if x_eval is not None else None
+    y_eval = _exp_segura(a, b, x_eval) if x_eval is not None else None
 
     return {
-        "coeficientes": {"a": a, "b": float(b)},
+        "coeficientes": {"a": a, "b": b},
         "funcion": expresion,
         "curva": curva,
         "x_evaluar": x_eval,
@@ -70,3 +74,10 @@ def ctr_aproximacion_exponencial(data) -> dict:
         "tabla": tabla,
         "mensaje": f"Curva exponencial ajustada: y = {expresion}",
     }
+
+
+def ctr_aproximacion_exponencial(data) -> dict:
+    try:
+        return _aproximacion_exponencial(data)
+    except Exception as e:
+        return {"resultado": None, "tabla": [], "curva": [], "puntos": [], "mensaje": f"Error: {e}"}

@@ -20,6 +20,13 @@ def biseccion(data):
     MAX_err = data.error_max
     MAX_iter = data.max_iter
 
+    if MAX_err <= 0:
+        mensaje = "El error máximo debe ser mayor a cero."
+        return {"error": mensaje, "mensaje": mensaje, "raiz": None, "tabla": [], "aproximaciones": [], "convergio": False}
+    if MAX_iter < 1:
+        mensaje = "Las iteraciones deben ser al menos 1."
+        return {"error": mensaje, "mensaje": mensaje, "raiz": None, "tabla": [], "aproximaciones": [], "convergio": False}
+
     tabla= []
     c= (a+b)/2.0
     Error= 0
@@ -52,7 +59,7 @@ def biseccion(data):
             else:
                 Error = abs(c - c_viejo)
 
-            if f(c) == 0 or (i > 0 and Error<=MAX_err):
+            if f(c) == 0 or Error <= MAX_err:
                 agregar(i, a,b,c, Error)
                 resultado["raiz"] = c
                 resultado["convergio"] = True
@@ -62,7 +69,7 @@ def biseccion(data):
 
             if f(a)*f(c) < 0:
                 b=c
-            if f(c)*f(b) <0:
+            elif f(c)*f(b) < 0:
                 a=c
             agregar(i, a,b,c, Error)
             aprox.append(c)

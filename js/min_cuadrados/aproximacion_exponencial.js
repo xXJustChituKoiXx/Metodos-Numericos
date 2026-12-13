@@ -14,7 +14,7 @@ import {
     formatearNumero,
     renderizarGrafica
 } from "../auxiliares.js";
-import { conectApi } from "../conection.js";
+import { conectApi, mensajeErrorApi } from "../conection.js";
 
 function graficarAproxExponencial(data) {
     const puntosOriginales = data.tabla.map(([i, x, y]) => ({ x: Number(x), y: Number(y) }));
@@ -125,9 +125,11 @@ export function aproximacion_exponencial_init() {
 
         filas.forEach((fila) => {
             const inputs = fila.querySelectorAll("input");
-            const x = Number(inputs[0].value);
-            const y = Number(inputs[1].value);
-            if (isNaN(x) || isNaN(y)) {
+            const rawX = inputs[0].value.trim();
+            const rawY = inputs[1].value.trim();
+            const x = Number(rawX);
+            const y = Number(rawY);
+            if (rawX === "" || rawY === "" || !isFinite(x) || !isFinite(y)) {
                 mostrarError(errorMensaje, "Todos los puntos deben tener valores numéricos.");
                 hayError = true;
                 return;
@@ -154,7 +156,7 @@ export function aproximacion_exponencial_init() {
 
         const respuesta = await conectApi(JSON.stringify(payload), "min_cuadrados/aproximacion_exponencial");
         if (!respuesta) {
-            mostrarError(errorMensaje, "No se pudo conectar con el servidor.");
+            mostrarError(errorMensaje, mensajeErrorApi());
             return;
         }
 
