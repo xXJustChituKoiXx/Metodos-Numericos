@@ -35,7 +35,8 @@ from modelos import AproximacionLinealModel, AproximacionExponencialModel
 from edo.taylor_orden_n import ctr_taylor_orden_n
 from edo.runge_kutta_3 import ctr_runge_kutta_3
 from edo.runge_kutta_fehlberg import ctr_runge_kutta_fehlberg
-from modelos import TaylorOrdenNModel, RungeKutta3Model, RungeKuttaFehlbergModel
+from edo.bungee_rk4 import ctr_bungee_rk4
+from modelos import TaylorOrdenNModel, RungeKutta3Model, RungeKuttaFehlbergModel, BungeeRK4Model
 
 from modelos import (
     BisexionModel,
@@ -259,3 +260,8 @@ def runge_kutta_3(data: RungeKutta3Model):
 @app.post("/ecuaciones_diferenciales/runge_kutta_fehlberg")
 def runge_kutta_fehlberg(data: RungeKuttaFehlbergModel):
     return ctr_runge_kutta_fehlberg(data)
+
+
+@app.post("/ecuaciones_diferenciales/bungee_rk4")
+def bungee_rk4(data: BungeeRK4Model):
+    return ctr_bungee_rk4(data)

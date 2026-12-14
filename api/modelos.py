@@ -283,3 +283,23 @@ class RungeKuttaFehlbergModel(BaseModel):
     xf: float
     h_inicial: Optional[float] = None
     tol: Optional[float] = 1e-6
+
+
+class BungeeRK4Model(BaseModel):
+    m1: float = 60.0
+    m2: float = 70.0
+    m3: float = 80.0
+    k1: float = 50.0
+    k2: float = 100.0
+    k3: float = 50.0
+    g: float = 9.81
+    t0: float = 0.0
+    tf: float = 20.0
+    h: Optional[float] = 0.1
+    n: Optional[int] = None
+    x1_0: float = 0.0
+    x2_0: float = 0.0
+    x3_0: float = 0.0
+    v1_0: float = 0.0
+    v2_0: float = 0.0
+    v3_0: float = 0.0

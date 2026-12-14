@@ -37,6 +37,7 @@ import { aproximacion_combinacion_lineal_init } from "./min_cuadrados/aproximaci
 import { taylor_orden_n_init } from "./edo/taylor_orden_n.js";
 import { runge_kutta_3_init } from "./edo/runge_kutta_3.js";
 import { runge_kutta_fehlberg_init } from "./edo/runge_kutta_fehlberg.js";
+import { bungee_rk4_init } from "./edo/bungee_rk4.js";
 import { aproximacion_lineal_init } from "./min_cuadrados/aproximacion_lineal.js";
 import { aproximacion_exponencial_init } from "./min_cuadrados/aproximacion_exponencial.js";
 
@@ -261,7 +262,8 @@ parc4Button.addEventListener("click", () => {
         {"text": "Adams-Bashforth"},
         {"text": "Taylor de Orden n"},            
         {"text": "Runge-Kutta 3"},               
-        {"text": "Runge-Kutta Fehlberg"} 
+        {"text": "Runge-Kutta Fehlberg"},
+        {"text": "Saltadores Bungee (Prob. 11)"}
     ];
 
     const menuButtons = createMenuButton("div", "menu-metodos", "menu-metodos", "methods-parc1-btn", menuMethods);
@@ -305,6 +307,11 @@ parc4Button.addEventListener("click", () => {
     buttons[7].addEventListener("click", () => {
         article.innerHTML = "";
         runge_kutta_fehlberg_init();
+    });
+
+    buttons[8].addEventListener("click", () => {
+        article.innerHTML = "";
+        bungee_rk4_init();
     });
 
     aside.appendChild(menuButtons);
