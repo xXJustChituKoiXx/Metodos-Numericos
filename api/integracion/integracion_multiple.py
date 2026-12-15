@@ -7,6 +7,16 @@ def _pesos_trapecio(n: int) -> list:
     return [1 if k in (0, n) else 2 for k in range(n + 1)]
 
 
+def _pesos_simpson(n: int) -> list:
+    return [1 if k in (0, n) else (4 if k % 2 == 1 else 2) for k in range(n + 1)]
+
+
+METODOS = {
+    "trapecio": (_pesos_trapecio, 2, "Trapecio"),
+    "simpson": (_pesos_simpson, 3, "Simpson 1/3"),
+}
+
+
 def _integracion_multiple(data) -> dict:
     a, b, n, m = float(data.a), float(data.b), data.n, data.m
 
@@ -15,13 +25,20 @@ def _integracion_multiple(data) -> dict:
     if not 1 <= n <= MAX_SUBINTERVALOS or not 1 <= m <= MAX_SUBINTERVALOS:
         raise ValueError(f"n y m deben estar entre 1 y {MAX_SUBINTERVALOS}.")
 
+    metodo = (data.metodo or "trapecio").strip().lower()
+    if metodo not in METODOS:
+        raise ValueError("El metodo debe ser 'trapecio' o 'simpson'.")
+    pesos, divisor, nombre = METODOS[metodo]
+    if metodo == "simpson" and (n % 2 != 0 or m % 2 != 0):
+        raise ValueError("Para Simpson 1/3, n y m deben ser pares.")
+
     f = construir_edo(data.function)
     c = construir_funcion(data.c.replace("^", "**"))
     d = construir_funcion(data.d.replace("^", "**"))
 
     h = (b - a) / n
-    pesos_x = _pesos_trapecio(n)
-    pesos_y = _pesos_trapecio(m)
+    pesos_x = pesos(n)
+    pesos_y = pesos(m)
 
     tabla, nodos_y, valores = [], [], []
     suma = 0.0
@@ -34,7 +51,7 @@ def _integracion_multiple(data) -> dict:
         ys = [ci + j * k for j in range(m + 1)]
         fs = [f(x, y) for y in ys]
 
-        interna = (k / 2) * sum(w * v for w, v in zip(pesos_y, fs))
+        interna = (k / divisor) * sum(w * v for w, v in zip(pesos_y, fs))
         aporte = pesos_x[i] * interna
         suma += aporte
 
@@ -42,11 +59,14 @@ def _integracion_multiple(data) -> dict:
         valores.append(fs)
         tabla.append([i, x, ci, di, k, interna, pesos_x[i], aporte])
 
-    resultado = (h / 2) * suma
-    tipo = "simple" if n == 1 and m == 1 else "compuesto"
+    resultado = (h / divisor) * suma
+    minimo = 1 if metodo == "trapecio" else 2
+    tipo = "simple" if n == minimo and m == minimo else "compuesto"
 
     return {
         "resultado": resultado,
+        "metodo": metodo,
+        "divisor": divisor,
         "tipo": tipo,
         "a": a,
         "b": b,
@@ -58,7 +78,7 @@ def _integracion_multiple(data) -> dict:
         "nodos_y": nodos_y,
         "valores": valores,
         "pesos_y": pesos_y,
-        "mensaje": f"Integral doble con Trapecio {tipo} (n = {n}, m = {m}).",
+        "mensaje": f"Integral doble con {nombre} {tipo} (n = {n}, m = {m}).",
     }
 
 

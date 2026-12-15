@@ -27,9 +27,22 @@ export function integracion_multiple_init() {
     const inputDiv = createDiv("input-section-im", "inputs-div");
 
     const titulo = document.createElement("h2");
-    titulo.textContent = "Integración múltiple: integral doble con Trapecio compuesto";
+    titulo.textContent = "Integración múltiple: integral doble (Trapecio o Simpson 1/3)";
     inputDiv.appendChild(titulo);
     inputDiv.appendChild(createSpan("", "resultado-texto", "∫[a, b] ∫[c(x), d(x)] f(x, y) dy dx"));
+
+    // Metodo: trapecio (pesos 1,2,...,2,1 y h/2) o Simpson 1/3 (pesos 1,4,2,...,4,1 y h/3)
+    inputDiv.appendChild(createLabel("label-metodo-im", "label-input", "select-metodo-im", "Método:"));
+    const selectMetodo = document.createElement("select");
+    selectMetodo.id = "select-metodo-im";
+    selectMetodo.className = "input-text";
+    [["trapecio", "Trapecio compuesto"], ["simpson", "Simpson 1/3 compuesto (n y m pares)"]].forEach(([valor, texto]) => {
+        const opcion = document.createElement("option");
+        opcion.value = valor;
+        opcion.textContent = texto;
+        selectMetodo.appendChild(opcion);
+    });
+    inputDiv.appendChild(selectMetodo);
 
     const inputs = {
         function: crearCampo(inputDiv, "input-f-im", "Función f(x, y):", "text", "Ej: x*y^2"),
@@ -69,6 +82,12 @@ export function integracion_multiple_init() {
         }
         if (![payload.n, payload.m].every((v) => Number.isInteger(v) && v >= 1 && v <= 50)) {
             mostrarError(errorMensaje, "n y m deben ser enteros entre 1 y 50.");
+            return;
+        }
+
+        payload.metodo = selectMetodo.value;
+        if (payload.metodo === "simpson" && (payload.n % 2 !== 0 || payload.m % 2 !== 0)) {
+            mostrarError(errorMensaje, "Para Simpson 1/3, n y m deben ser pares.");
             return;
         }
 
@@ -138,7 +157,9 @@ function integracion_multiple_result(data) {
     )));
 
     // Pasos 2 y 3: integral interna por renglon y su peso en x
-    div.appendChild(subtitulo("Paso 2: integral en y, G(xᵢ) = (kᵢ/2)·Σ peso·f   |   Paso 3: aplicar pesos en x"));
+    // divisor = 2 en Trapecio (h/2) y 3 en Simpson 1/3 (h/3)
+    const divisor = data.divisor || 2;
+    div.appendChild(subtitulo(`Paso 2: integral en y, G(xᵢ) = (kᵢ/${divisor})·Σ peso·f   |   Paso 3: aplicar pesos en x`));
     div.appendChild(envolverConScroll(createGenericTable(
         "tabla-im", "tabla-iteraciones",
         ["i", "xᵢ", "c(xᵢ)", "d(xᵢ)", "kᵢ", "G(xᵢ)", "peso", "peso·G(xᵢ)"],
@@ -149,7 +170,7 @@ function integracion_multiple_result(data) {
     const cardFinal = createDiv("", "resultado-card");
     cardFinal.appendChild(createSpan(
         "", "resultado-texto",
-        `I ≈ (h/2)·Σ peso·G = (${formatearNumero(data.h)} / 2) · ${formatearNumero(data.suma)} = ${formatearNumero(data.resultado)}`
+        `I ≈ (h/${divisor})·Σ peso·G = (${formatearNumero(data.h)} / ${divisor}) · ${formatearNumero(data.suma)} = ${formatearNumero(data.resultado)}`
     ));
     div.appendChild(cardFinal);
 }

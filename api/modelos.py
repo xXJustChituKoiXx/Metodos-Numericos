@@ -7,6 +7,11 @@ class FloatNumberModel(BaseModel):
     bits: int
 
 
+class BinToFloatModel(BaseModel):
+    binario: str
+    bits: Optional[int] = None
+
+
 class BisexionModel(BaseModel):
     function: str
     a: float
@@ -161,6 +166,7 @@ class IntegracionMultipleModel(BaseModel):
     d: str
     n: int = 4
     m: int = 4
+    metodo: str = "trapecio"   # "trapecio" o "simpson" (Simpson 1/3 compuesto)
 
 class Simpson13Model(BaseModel):
     function: Optional[str] = None
@@ -246,6 +252,14 @@ class AproximacionPolinomicaModel(BaseModel):
 
 class MinCuadradosPolinomicoModel(BaseModel):
     puntos: Union[str, List[List[float]]]
+    grado: int = 2
+    x_evaluar: Optional[float] = None
+
+class AproximacionFuncionModel(BaseModel):
+    # Aproximar una funcion continua f(x) en [a, b] (no puntos sueltos)
+    function: str
+    a: float
+    b: float
     grado: int = 2
     x_evaluar: Optional[float] = None
 

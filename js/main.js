@@ -40,6 +40,7 @@ import { runge_kutta_fehlberg_init } from "./edo/runge_kutta_fehlberg.js";
 import { bungee_rk4_init } from "./edo/bungee_rk4.js";
 import { aproximacion_lineal_init } from "./min_cuadrados/aproximacion_lineal.js";
 import { aproximacion_exponencial_init } from "./min_cuadrados/aproximacion_exponencial.js";
+import { aproximacion_funcion_init } from "./min_cuadrados/aproximacion_funcion.js";
 
 const aside = document.querySelector("aside");
 const article = document.querySelector("article");
@@ -323,11 +324,12 @@ parc5Button.addEventListener("click", () => {
     article.innerHTML = "";
 
     const menuMethods = [
-        {"text": "Aproximacion Polinomica de funciones por minimos cuadrados"},
+        {"text": "Aproximacion Polinomica por minimos cuadrados (puntos)"},
         {"text": "Aproximacion Polinomica"},
         {"text": "Aproximacion Combinacion Lineal"},
         {"text": "Aproximacion Lineal"},        
-        {"text": "Aproximacion Exponencial"}      
+        {"text": "Aproximacion Exponencial"},
+        {"text": "Aproximacion Polinomica de funciones (continua)"}
     ];
 
     const menuButtons = createMenuButton("div", "menu-metodos", "menu-metodos", "methods-parc1-btn", menuMethods);
@@ -356,6 +358,11 @@ parc5Button.addEventListener("click", () => {
     buttons[4].addEventListener("click", () => {
         article.innerHTML = "";
         aproximacion_exponencial_init();
+    });
+
+    buttons[5].addEventListener("click", () => {
+        article.innerHTML = "";
+        aproximacion_funcion_init();
     });
 
     aside.appendChild(menuButtons);

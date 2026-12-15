@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from min_cuadrados.aprox_polinomica import ctr_aprox_polinomica_min_cuadrados
 from modelos import MinCuadradosPolinomicoModel
 from min_cuadrados.aproximacion_polinomica import ctr_aproximacion_polinomica
+from min_cuadrados.aproximacion_funcion import ctr_aproximacion_funcion
 from modelos import AproximacionPolinomicaModel
 from min_cuadrados.aproximacion_combinacion_lineal import ctr_aproximacion_combinacion_lineal
 from modelos import AproximacionCombinacionLinealModel
@@ -46,6 +47,8 @@ from modelos import (
     DiferenciasDivididasModel,
     FakePositionModel,
     FloatNumberModel,
+    BinToFloatModel,
+    AproximacionFuncionModel,
     GaussianaModel,
     HornerModel,
     IgualmenteEspaciadosModel,
@@ -78,7 +81,7 @@ from modelos import (
 from raices.bisexion import biseccion
 from raices.deflacion import ctr_deflacion
 from raices.falsa_posicion import fake_position_metod
-from raices.float_to_bin import float_to_bin
+from raices.float_to_bin import float_to_bin, bin_to_float
 from raices.horner import horner_method
 from raices.muller import muller_method
 from raices.newthon_raphson import newton_raphson
@@ -101,6 +104,10 @@ app.add_middleware(
 @app.post("/float_number")
 def float_number_representation(data: FloatNumberModel):
     return float_to_bin(data)
+
+@app.post("/bin_to_float")
+def binary_to_float_number(data: BinToFloatModel):
+    return bin_to_float(data)
 
 @app.post("/biseccion")
 def calcular_Bisexion(data: BisexionModel):
@@ -265,3 +272,7 @@ def runge_kutta_fehlberg(data: RungeKuttaFehlbergModel):
 @app.post("/ecuaciones_diferenciales/bungee_rk4")
 def bungee_rk4(data: BungeeRK4Model):
     return ctr_bungee_rk4(data)
+
+@app.post("/min_cuadrados/aproximacion_funcion")
+def aproximacion_funcion(data: AproximacionFuncionModel):
+    return ctr_aproximacion_funcion(data)
